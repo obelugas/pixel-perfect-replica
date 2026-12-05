@@ -2,17 +2,20 @@ import type { ReactElement } from "react";
 import type { Product } from "@/data/products";
 import { ProductArt } from "./product-art";
 
-// Photos in public/produtos, by Shopify handle, until they are uploaded to the store.
-const localPhotos: Readonly<Record<string, string>> = Object.fromEntries(
-  [
-    "bone-aero-tactel-respiravel",
-    "bone-light-fresh",
-    "bone-trail-outdoor",
-    "pochete-flex-treino",
-    "pochete-run-slim",
-    "fone-k-pulse-tws-a-prova-d-agua",
-  ].map((handle) => [handle, `/produtos/${handle}.webp`]),
-);
+// Photos in public/produtos, by Shopify handle, with the one color each photo shows.
+// Other colors fall back to the drawn art, so a customer never sees the wrong color.
+const localPhotos = {
+  "bone-aero-tactel-respiravel": "Preto",
+  "bone-light-fresh": "Preto",
+  "bone-trail-outdoor": "Branco",
+  "pochete-flex-treino": "Preto",
+  "pochete-run-slim": "Preto",
+  "fone-k-pulse-tws-a-prova-d-agua": "Preto",
+} as const satisfies Readonly<Record<string, string>>;
+
+function photoColor(handle: string): string | undefined {
+  return Object.entries(localPhotos).find(([key]) => key === handle)?.[1];
+}
 
 export function ProductVisual({
   product,
@@ -27,8 +30,10 @@ export function ProductVisual({
         item.altText?.toLocaleLowerCase("pt-BR").includes(color.toLocaleLowerCase("pt-BR")) ===
         true,
     ) ?? product.images.nodes[0];
-  // Shopify photos first; then the product's own photo shipped with the site.
-  const src = image?.url ?? localPhotos[product.handle];
+  // Shopify photos first; then the product's own photo, only in the color it shows.
+  const src =
+    image?.url ??
+    (photoColor(product.handle) === color ? `/produtos/${product.handle}.webp` : undefined);
   if (src !== undefined) {
     return <img src={src} alt={`${product.title} — ${color}`} loading="lazy" />;
   }
