@@ -19,17 +19,13 @@ import { CartDrawer } from "./cart-drawer";
 import { featuredVariant, ProductVisual } from "./product-visual";
 export function Logo(): ReactElement {
   return (
-    <span className="logo">
-      <svg viewBox="0 0 22 20" aria-hidden="true" className="logo-mark">
-        <rect x="0" y="8" width="4" height="12" />
-        <rect x="6" y="2" width="4" height="18" />
-        <rect x="12" y="11" width="4" height="9" />
-        <rect x="18" y="5" width="4" height="15" />
-      </svg>
-      <span>
-        KADÊNCIA <span className="logo-fit">FIT</span>
-      </span>
-    </span>
+    <img
+      src="/logo-kadencia-fit.webp"
+      alt="KADÊNCIA FIT"
+      width={1492}
+      height={266}
+      className="logo-img"
+    />
   );
 }
 export function StoreShell({ children }: { readonly children: ReactNode }): ReactElement {

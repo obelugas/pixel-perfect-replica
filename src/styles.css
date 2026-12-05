@@ -84,8 +84,7 @@
 .store-header { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--night) 94%, transparent); backdrop-filter: blur(10px); color: var(--ice); border-bottom: 1px solid var(--night2); }
 .header-main { height: 72px; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 24px; }
 .logo { font-family: var(--font-display); font-weight: 900; font-size: 30px; line-height: 1; letter-spacing: .02em; display: inline-flex; align-items: center; gap: 10px; }
-.logo-mark { width: 22px; height: 20px; fill: var(--lime); }
-.logo-fit { color: var(--lime); }
+.logo-img { display: block; height: 34px; width: auto; }
 .header-nav { display: flex; justify-content: center; gap: 6px; font-size: 15px; font-weight: 500; }
 .header-nav a { padding: 10px 14px; border-radius: 999px; color: color-mix(in srgb, var(--ice) 78%, transparent); transition: color .2s, background .2s; }
 .header-nav a:hover, .header-nav a.active { color: var(--ice); background: var(--night2); }
@@ -338,6 +337,7 @@
   .header-main { height: 64px; grid-template-columns: 44px 1fr auto; gap: 4px; }
   .header-logo { justify-self: center; }
   .logo { font-size: 26px; }
+  .logo-img { height: 26px; }
   .header-actions .account-control { display: none; }
   .header-nav { display: none; }
   .header-nav.mobile-open { display: flex; flex-direction: column; position: absolute; top: 64px; left: 0; right: 0; background: var(--night); padding: 8px 16px 20px; border-bottom: 1px solid var(--night2); }
