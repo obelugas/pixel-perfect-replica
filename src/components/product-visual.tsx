@@ -33,7 +33,9 @@ export function ProductVisual({
   // Shopify photos first; then the product's own photo, only in the color it shows.
   const src =
     image?.url ??
-    (photoColor(product.handle) === color ? `/produtos/${product.handle}.webp` : undefined);
+    (photoColor(product.handle)?.toLocaleLowerCase("pt-BR") === color.toLocaleLowerCase("pt-BR")
+      ? `/produtos/${product.handle}.webp`
+      : undefined);
   if (src !== undefined) {
     return <img src={src} alt={`${product.title} — ${color}`} loading="lazy" />;
   }

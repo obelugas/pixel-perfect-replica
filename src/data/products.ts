@@ -34,7 +34,11 @@ export const colors = [
   { name: "Lima", className: "color-lime" },
 ];
 export function colorClass(name: string): string {
-  return colors.find((color) => color.name === name)?.className ?? "color-black";
+  return (
+    colors.find(
+      (color) => color.name.toLocaleLowerCase("pt-BR") === name.toLocaleLowerCase("pt-BR"),
+    )?.className ?? "color-black"
+  );
 }
 export function money(amount: number | string): string {
   return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(
