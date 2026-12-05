@@ -275,3 +275,4 @@
  .breadcrumb { margin-bottom:22px; }
 }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; } }
+@media (min-width:769px) { .three-products { grid-template-columns:repeat(3,minmax(0,1fr)); } }

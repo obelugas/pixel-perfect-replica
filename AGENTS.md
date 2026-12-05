@@ -52,3 +52,9 @@ belong to this project, so change one only when the user asks for a different
 standard. Only Oxlint loads `tools/oxlint/`, `@cloudflare/oxlint-config`,
 `@oxlint/plugins` and `oxlint-tsgolint`, so keep them even when a tool reports
 them unused.
+
+## Storefront architecture
+- Keep the Shopify Storefront API as the product and cart authority; enrich returned products with presentation metadata, never duplicate a sellable catalog in frontend mocks.
+- Keep the shared storefront shell in the root route and Portuguese collection/product detail pages in file-based routes, so navigation and page metadata remain independently addressable.
+- Hydrate the persisted Zustand cart after mount and synchronize Shopify line IDs on each mutation, preventing SSR mismatches and stale checkout quantities.
+- Calculate promotional quotes in pure offer helpers; block checkout when the Shopify subtotal does not match the quote, preventing customers being charged undisclosed prices.
