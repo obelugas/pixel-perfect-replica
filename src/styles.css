@@ -359,8 +359,8 @@
   .footer-grid { grid-template-columns: 1fr 1fr; gap: 32px 18px; }
   .footer-grid > div:first-child, .footer-grid > div:last-child { grid-column: 1 / -1; }
   .footer-bottom { flex-direction: column; line-height: 1.7; }
-  .product-detail { grid-template-columns: 1fr; gap: 28px; }
-  .detail-gallery { position: static; }
+  .product-detail { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .detail-gallery { position: static; min-width: 0; }
   .thumbnails { flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; }
   .thumbnail { flex: none; width: 64px; height: 64px; scroll-snap-align: start; }
 }
