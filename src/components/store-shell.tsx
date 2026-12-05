@@ -16,7 +16,7 @@ import { collections, money, productsIn } from "@/data/products";
 import { productsQuery } from "@/lib/shopify";
 import { useCartStore } from "@/stores/cart";
 import { CartDrawer } from "./cart-drawer";
-import { ProductVisual } from "./product-visual";
+import { featuredVariant, ProductVisual } from "./product-visual";
 export function Logo(): ReactElement {
   return (
     <span className="logo">
@@ -230,7 +230,7 @@ export function StoreShell({ children }: { readonly children: ReactNode }): Reac
               <span className="search-art">
                 <ProductVisual
                   product={product}
-                  color={product.variants.nodes[0]?.title ?? "Preto"}
+                  color={featuredVariant(product)?.title ?? "Preto"}
                 />
               </span>
               <span>

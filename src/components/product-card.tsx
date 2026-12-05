@@ -5,7 +5,7 @@ import { ArrowRight } from "lucide-react";
 import { colorClass, discountPercent, money, productTag } from "@/data/products";
 import type { Product } from "@/data/products";
 import { offerFromTags } from "@/lib/offers";
-import { ProductVisual } from "./product-visual";
+import { featuredVariant, ProductVisual } from "./product-visual";
 function offerLine(product: Readonly<Product>, price: number): string | null {
   const offer = offerFromTags(product.tags);
   if (offer === "run-slim") {
@@ -18,7 +18,7 @@ function offerLine(product: Readonly<Product>, price: number): string | null {
 }
 export function ProductCard({ product }: { readonly product: Product }): ReactElement {
   const variants = product.variants.nodes;
-  const [selectedId, setSelectedId] = useState(variants[0]?.id ?? "");
+  const [selectedId, setSelectedId] = useState(featuredVariant(product)?.id ?? "");
   const variant = variants.find((item) => item.id === selectedId) ?? variants[0];
   const color = variant?.title ?? "Preto";
   const price = Number(variant?.price.amount ?? "0");

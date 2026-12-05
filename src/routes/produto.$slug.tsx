@@ -20,7 +20,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { ProductVisual } from "@/components/product-visual";
+import { featuredVariant, ProductVisual } from "@/components/product-visual";
 import { ProductCard } from "@/components/product-card";
 import {
   colorClass,
@@ -90,7 +90,7 @@ function useRecentlySeen(productId: string): Array<string> {
 function ProductDetail({ product }: { readonly product: Product }): ReactElement {
   const { data: products } = useSuspenseQuery(productsQuery);
   const variants = product.variants.nodes;
-  const [selectedId, setSelectedId] = useState(variants[0]?.id ?? "");
+  const [selectedId, setSelectedId] = useState(featuredVariant(product)?.id ?? "");
   const offer = offerFromTags(product.tags);
   const variant = variants.find((item) => item.id === selectedId);
   const price = Number(variant?.price.amount ?? "0");
