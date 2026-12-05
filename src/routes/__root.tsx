@@ -84,13 +84,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "KADÊNCIA | No seu ritmo, todo dia" },
+      { title: "KADÊNCIA FIT | No seu ritmo, todo dia" },
       {
         name: "description",
-        content: "Acessórios de treino KADÊNCIA. Constância vence intensidade.",
+        content: "Acessórios de treino KADÊNCIA FIT. Constância vence intensidade.",
       },
-      { name: "author", content: "KADÊNCIA" },
-      { property: "og:title", content: "KADÊNCIA | No seu ritmo, todo dia" },
+      { name: "author", content: "KADÊNCIA FIT" },
+      { property: "og:title", content: "KADÊNCIA FIT | No seu ritmo, todo dia" },
       { property: "og:description", content: "Acessórios de treino para quem aparece todo dia." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

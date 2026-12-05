@@ -6,7 +6,7 @@ interface ArtProps {
   readonly color?: string;
   readonly title?: string;
 }
-// KADÊNCIA monogram: a bar and a chevron, drawn as a mark instead of a font letter.
+// KADÊNCIA FIT monogram: a bar and a chevron, drawn as a mark instead of a font letter.
 function Monogram({
   x,
   y,
@@ -163,7 +163,7 @@ function Garment({ kind }: { readonly kind: string }): ReactElement {
 export function ProductArt({
   kind,
   color = "Preto",
-  title = "Acessório KADÊNCIA",
+  title = "Acessório KADÊNCIA FIT",
 }: ArtProps): ReactElement {
   const id = useId().replaceAll(":", "");
   return (
@@ -183,7 +183,7 @@ export function ProductArt({
         cy="318"
         rx="140"
         ry="13"
-        fill="#0B1220"
+        fill="#1A1410"
         opacity="0.24"
         filter={`url(#${id}-blur)`}
       />

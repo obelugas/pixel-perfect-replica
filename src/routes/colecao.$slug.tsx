@@ -18,8 +18,8 @@ export const Route = createFileRoute("/colecao/$slug")({
     return collection;
   },
   head: ({ loaderData }) => {
-    const title = `${loaderData?.title ?? "Coleção"} | KADÊNCIA`;
-    const description = `Conheça ${loaderData?.title ?? "as coleções"} da KADÊNCIA. Acessórios de treino e frete grátis para todo o Brasil.`;
+    const title = `${loaderData?.title ?? "Coleção"} | KADÊNCIA FIT`;
+    const description = `Conheça ${loaderData?.title ?? "as coleções"} da KADÊNCIA FIT. Acessórios de treino e frete grátis para todo o Brasil.`;
     return {
       meta: [
         { title },

@@ -26,7 +26,9 @@ export function Logo(): ReactElement {
         <rect x="12" y="11" width="4" height="9" />
         <rect x="18" y="5" width="4" height="15" />
       </svg>
-      KADÊNCIA
+      <span>
+        KADÊNCIA <span className="logo-fit">FIT</span>
+      </span>
     </span>
   );
 }
@@ -68,7 +70,7 @@ export function StoreShell({ children }: { readonly children: ReactNode }): Reac
           >
             {menu ? <X /> : <Menu />}
           </Button>
-          <Link to="/" aria-label="KADÊNCIA, início" className="header-logo">
+          <Link to="/" aria-label="KADÊNCIA FIT, início" className="header-logo">
             <Logo />
           </Link>
           <nav className={`header-nav ${menu ? "mobile-open" : ""}`} aria-label="Categorias">
@@ -129,7 +131,7 @@ export function StoreShell({ children }: { readonly children: ReactNode }): Reac
         <div className="container-store">
           <div className="footer-grid">
             <div>
-              <Link to="/" aria-label="KADÊNCIA, início">
+              <Link to="/" aria-label="KADÊNCIA FIT, início">
                 <Logo />
               </Link>
               <p>
@@ -194,7 +196,7 @@ export function StoreShell({ children }: { readonly children: ReactNode }): Reac
             </div>
           </div>
           <div className="footer-bottom">
-            <span>© 2026 Kadência · CNPJ 00.000.000/0001-00</span>
+            <span>© 2026 Kadência Fit · CNPJ 00.000.000/0001-00</span>
             <span>Pix · Cartão em até 12x · Boleto</span>
           </div>
         </div>
@@ -253,7 +255,7 @@ export function StoreShell({ children }: { readonly children: ReactNode }): Reac
         <SheetContent className="cart-drawer">
           <SheetHeader>
             <SheetTitle>{help}</SheetTitle>
-            <SheetDescription>KADÊNCIA · Nós estamos com você.</SheetDescription>
+            <SheetDescription>KADÊNCIA FIT · Nós estamos com você.</SheetDescription>
           </SheetHeader>
           <div className="mt-6 text-sm leading-relaxed text-mute">
             {help === "Prazos de entrega"
@@ -264,7 +266,7 @@ export function StoreShell({ children }: { readonly children: ReactNode }): Reac
                   ? "Assim que seu pedido for despachado, nós enviaremos o código de rastreio por e-mail e WhatsApp."
                   : help === "Minha conta"
                     ? "Após a compra, os detalhes e as atualizações do seu pedido chegam no seu e-mail."
-                    : "Nós estamos preparando nosso canal de atendimento. Em breve, você poderá falar diretamente com a KADÊNCIA."}
+                    : "Nós estamos preparando nosso canal de atendimento. Em breve, você poderá falar diretamente com a KADÊNCIA FIT."}
           </div>
         </SheetContent>
       </Sheet>

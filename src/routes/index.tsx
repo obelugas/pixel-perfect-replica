@@ -14,13 +14,13 @@ export const Route = createFileRoute("/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(productsQuery),
   head: () => ({
     meta: [
-      { title: "KADÊNCIA | Acessórios de treino. No seu ritmo, todo dia." },
+      { title: "KADÊNCIA FIT | Acessórios de treino. No seu ritmo, todo dia." },
       {
         name: "description",
         content:
-          "Constância vence intensidade. Bonés, pochetes e fones KADÊNCIA com frete grátis para todo o Brasil.",
+          "Constância vence intensidade. Bonés, pochetes e fones KADÊNCIA FIT com frete grátis para todo o Brasil.",
       },
-      { property: "og:title", content: "KADÊNCIA | Constância vence intensidade" },
+      { property: "og:title", content: "KADÊNCIA FIT | Constância vence intensidade" },
       {
         property: "og:description",
         content:

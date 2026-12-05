@@ -51,8 +51,8 @@ export const Route = createFileRoute("/produto/$slug")({
     return product;
   },
   head: ({ loaderData }) => {
-    const title = `${loaderData?.title ?? "Produto indisponível"} | KADÊNCIA`;
-    const description = loaderData?.description ?? "Conheça os acessórios de treino KADÊNCIA.";
+    const title = `${loaderData?.title ?? "Produto indisponível"} | KADÊNCIA FIT`;
+    const description = loaderData?.description ?? "Conheça os acessórios de treino KADÊNCIA FIT.";
     return {
       meta: [
         { title },
