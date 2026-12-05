@@ -73,15 +73,42 @@ export function productSpecs(product: Readonly<Product>): ReadonlyArray<string> 
   return ["Bluetooth 5.3", "Resistente a suor e respingos", "5 h por carga · 20 h com o estojo"];
 }
 export const collections = [
-  { slug: "acessorios", title: "Acessórios" },
-  { slug: "feminino", title: "Moda feminina" },
-  { slug: "masculino", title: "Moda masculina" },
-  { slug: "black-friday", title: "Black Friday" },
+  {
+    slug: "acessorios",
+    title: "Acessórios",
+    line: "Bonés, pochetes e fones para treinar sem pensar no equipamento.",
+  },
+  { slug: "feminino", title: "Moda feminina", line: "Peças de treino femininas." },
+  { slug: "masculino", title: "Moda masculina", line: "Peças de treino masculinas." },
+  {
+    slug: "black-friday",
+    title: "Black Friday",
+    line: "Os preços mais baixos da temporada, enquanto durar o estoque.",
+  },
 ];
+// Products of a collection, read from the Shopify tags (the slug is the tag).
+export function productsIn(slug: string, products: ReadonlyArray<Product>): Array<Product> {
+  return products.filter((product) => product.tags.includes(slug));
+}
+// The collection a product page points back to: the sale first, if it is part of it.
+export function homeCollection(product: Readonly<Product>): { slug: string; title: string } {
+  const sale = product.tags.includes("black-friday");
+  return sale
+    ? { slug: "black-friday", title: "Black Friday" }
+    : { slug: "acessorios", title: "Acessórios" };
+}
+export function discountPercent(variant: Readonly<Variant> | undefined): number {
+  if (variant === undefined || variant.compareAtPrice === null) {
+    return 0;
+  }
+  const list = Number(variant.compareAtPrice.amount);
+  const price = Number(variant.price.amount);
+  return list > price ? Math.round((1 - price / list) * 100) : 0;
+}
 export const faqs = [
   {
     title: "Quais são as opções de pagamento?",
-    text: "Pix com aprovação na hora, cartão em até 12x e boleto.",
+    text: "Pix com aprovação na hora, cartão de crédito em até 12x e boleto.",
   },
   {
     title: "Como recebo o código de rastreio?",

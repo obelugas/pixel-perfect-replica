@@ -10,8 +10,7 @@ import {
   updateShopifyCartLine,
 } from "@/lib/shopify";
 import type { ShopifyCart } from "@/lib/shopify";
-import { clampQuantity, offerTotal } from "@/lib/offers";
-import type { Offer } from "@/lib/offers";
+import { clampQuantity, offerFromTags, offerTotal } from "@/lib/offers";
 import type { Product, Variant } from "@/data/products";
 
 export interface CartItem {
@@ -70,12 +69,17 @@ function reportCartError(error: Error): void {
 export function cartItemTotal(item: Readonly<CartItem>, items: ReadonlyArray<CartItem>): number {
   const sameProduct = items.filter((entry) => entry.product.id === item.product.id);
   const quantity = sameProduct.reduce((sum, entry) => sum + entry.quantity, 0);
-  const offer: Offer = item.product.tags.includes("run-slim")
-    ? "run-slim"
-    : item.product.tags.includes("flex-treino")
-      ? "flex-treino"
-      : "normal";
-  return (offerTotal(item.price, quantity, offer) * item.quantity) / quantity;
+  return (
+    (offerTotal(item.price, quantity, offerFromTags(item.product.tags)) * item.quantity) / quantity
+  );
+}
+// What the same items would cost at the crossed-out price, to show the real saving.
+export function cartListTotal(items: ReadonlyArray<CartItem>): number {
+  return items.reduce((sum, item) => {
+    const variant = item.product.variants.nodes.find((entry) => entry.id === item.variantId);
+    const listPrice = Number(variant?.compareAtPrice?.amount ?? item.price);
+    return sum + Math.max(listPrice, item.price) * item.quantity;
+  }, 0);
 }
 export const useCartStore = create<CartStore>()(
   persist(

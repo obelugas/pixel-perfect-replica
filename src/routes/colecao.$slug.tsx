@@ -1,7 +1,10 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import type { ReactElement } from "react";
 import { ArrowRight, ChevronRight } from "lucide-react";
-import { collections } from "@/data/products";
+import { collections, discountPercent, productsIn } from "@/data/products";
+import type { Product } from "@/data/products";
 import { productsQuery } from "@/lib/shopify";
 import { ProductCard, TrustBand } from "@/components/product-card";
 import { Button } from "@/components/ui/button";
@@ -30,31 +33,56 @@ export const Route = createFileRoute("/colecao/$slug")({
   },
   component: Collection,
 });
-function Collection() {
+type Sort = "destaques" | "menor-preco" | "maior-desconto";
+const sorts: ReadonlyArray<{ readonly value: Sort; readonly label: string }> = [
+  { value: "destaques", label: "Destaques" },
+  { value: "menor-preco", label: "Menor preço" },
+  { value: "maior-desconto", label: "Maior desconto" },
+];
+function startingPrice(product: Readonly<Product>): number {
+  return Number(product.variants.nodes[0]?.price.amount ?? "0");
+}
+function startingDiscount(product: Readonly<Product>): number {
+  return discountPercent(product.variants.nodes[0]);
+}
+function sortProducts(products: ReadonlyArray<Product>, sort: Sort): Array<Product> {
+  if (sort === "menor-preco") {
+    return products.toSorted((a, b) => startingPrice(a) - startingPrice(b));
+  }
+  if (sort === "maior-desconto") {
+    return products.toSorted((a, b) => startingDiscount(b) - startingDiscount(a));
+  }
+  return [...products];
+}
+function Collection(): ReactElement {
   const collection = Route.useLoaderData();
   const { data: allProducts } = useSuspenseQuery(productsQuery);
-  const products =
-    collection.slug === "acessorios"
-      ? allProducts
-      : collection.slug === "black-friday"
-        ? allProducts.filter((product) => product.tags.includes("black-friday"))
-        : [];
+  const [type, setType] = useState("Todos");
+  const [sort, setSort] = useState<Sort>("destaques");
+  const inCollection = productsIn(collection.slug, allProducts);
+  const types = ["Todos", ...new Set(inCollection.map((product) => product.productType))];
+  const filtered = inCollection.filter(
+    (product) => type === "Todos" || product.productType === type,
+  );
+  const products = sortProducts(filtered, sort);
   return (
     <>
-      <section className="container-store section">
-        <nav className="breadcrumb" aria-label="Navegação estrutural">
-          <Link to="/">Início</Link>
-          <ChevronRight size={13} />
-          <span>{collection.title}</span>
-        </nav>
-        <div className="section-heading">
+      <section className={`collection-head ${collection.slug === "black-friday" ? "is-sale" : ""}`}>
+        <div className="container-store">
+          <nav className="breadcrumb" aria-label="Navegação estrutural">
+            <Link to="/">Início</Link>
+            <ChevronRight size={13} />
+            <span>{collection.title}</span>
+          </nav>
           <h1 className="collection-title">{collection.title}</h1>
-          <span className="text-sm text-mute">{products.length} produtos</span>
+          <p className="collection-line">{collection.line}</p>
         </div>
-        {products.length === 0 ? (
+      </section>
+      <section className="container-store section">
+        {inCollection.length === 0 ? (
           <div className="empty-collection">
             <h2>Chegando em breve.</h2>
-            <p>Nós estamos escolhendo as peças desta coleção.</p>
+            <p>Nós estamos escolhendo as peças desta coleção. Enquanto isso, veja os acessórios.</p>
             <Button variant="brand" size="brand" asChild>
               <Link to="/colecao/$slug" params={{ slug: "acessorios" }}>
                 Ver acessórios <ArrowRight />
@@ -62,11 +90,48 @@ function Collection() {
             </Button>
           </div>
         ) : (
-          <div className="product-grid">
-            {products.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
+          <>
+            <div className="toolbar">
+              <div className="chips" role="group" aria-label="Filtrar por tipo">
+                {types.map((item) => (
+                  <button
+                    type="button"
+                    key={item}
+                    className={`chip ${type === item ? "active" : ""}`}
+                    aria-pressed={type === item}
+                    onClick={() => {
+                      setType(item);
+                    }}
+                  >
+                    {item === "Todos" ? "Todos" : `${item}s`}
+                  </button>
+                ))}
+              </div>
+              <label className="sort">
+                <span>{products.length} produtos · Ordenar</span>
+                <select
+                  value={sort}
+                  onChange={(event) => {
+                    const next = sorts.find((item) => item.value === event.target.value);
+                    if (next !== undefined) {
+                      setSort(next.value);
+                    }
+                  }}
+                >
+                  {sorts.map((item) => (
+                    <option key={item.value} value={item.value}>
+                      {item.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <div className="product-grid">
+              {products.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+          </>
         )}
       </section>
       <TrustBand />

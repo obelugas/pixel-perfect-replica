@@ -1,49 +1,99 @@
 import { Link } from "@tanstack/react-router";
+import { useState } from "react";
 import type { ReactElement } from "react";
-import { ArrowUpRight, ShieldCheck, Truck, RotateCcw } from "lucide-react";
-import { colorClass, money, productTag } from "@/data/products";
+import { ArrowRight } from "lucide-react";
+import { colorClass, discountPercent, money, productTag } from "@/data/products";
 import type { Product } from "@/data/products";
+import { offerFromTags } from "@/lib/offers";
 import { ProductVisual } from "./product-visual";
+function offerLine(product: Readonly<Product>, price: number): string | null {
+  const offer = offerFromTags(product.tags);
+  if (offer === "run-slim") {
+    return `2 por ${money(price)}`;
+  }
+  if (offer === "flex-treino") {
+    return "Até 15% OFF levando mais";
+  }
+  return null;
+}
 export function ProductCard({ product }: { readonly product: Product }): ReactElement {
-  const variant = product.variants.nodes[0];
+  const variants = product.variants.nodes;
+  const [selectedId, setSelectedId] = useState(variants[0]?.id ?? "");
+  const variant = variants.find((item) => item.id === selectedId) ?? variants[0];
+  const color = variant?.title ?? "Preto";
+  const price = Number(variant?.price.amount ?? "0");
+  const discount = discountPercent(variant);
+  const shopifyTag = productTag(product);
+  const tag =
+    shopifyTag !== undefined && discount > 0 && shopifyTag.includes("%") ? undefined : shopifyTag;
+  const line = offerLine(product, price);
   return (
-    <article className="product-card">
-      <Link to="/produto/$slug" params={{ slug: product.handle }} className="block">
-        <div className="product-image">
-          {productTag(product) !== undefined && (
-            <span className="product-tag">{productTag(product)}</span>
-          )}
-          <ProductVisual product={product} color={variant?.title ?? "Preto"} />
-        </div>
-        <span className="product-name">{product.title}</span>
-        <div className="product-price">
+    <article className="pcard">
+      <Link
+        to="/produto/$slug"
+        params={{ slug: product.handle }}
+        className="pcard-media"
+        tabIndex={-1}
+        aria-hidden="true"
+      >
+        {tag !== undefined && <span className="pcard-tag">{tag}</span>}
+        {discount > 0 && <span className="pcard-off">-{discount}%</span>}
+        <ProductVisual product={product} color={color} />
+        <span className="pcard-cta">
+          Ver produto <ArrowRight size={15} />
+        </span>
+      </Link>
+      <div className="pcard-body">
+        <Link to="/produto/$slug" params={{ slug: product.handle }} className="pcard-name">
+          {product.title}
+        </Link>
+        <div className="pcard-price">
+          {product.tags.includes("a-partir") && <small>a partir de</small>}
+          <strong>{money(price)}</strong>
           {variant?.compareAtPrice !== null && variant?.compareAtPrice !== undefined && (
             <del>{money(variant.compareAtPrice.amount)}</del>
           )}
-          {product.tags.includes("a-partir") && <small>a partir de</small>}
-          <strong>{money(variant?.price.amount ?? "0")}</strong>
         </div>
-        <div className="product-colors">
-          {product.variants.nodes.slice(0, 5).map((item) => (
-            <i key={item.id} className={colorClass(item.title)} aria-label={item.title} />
-          ))}
-          {product.variants.nodes.length > 5 && (
-            <span>+{product.variants.nodes.length - 5} cores</span>
-          )}
-        </div>
-      </Link>
+        {line !== null && <p className="pcard-offer">{line}</p>}
+        {variants.length > 1 && (
+          <div className="pcard-swatches" role="group" aria-label={`Cores de ${product.title}`}>
+            {variants.slice(0, 6).map((item) => (
+              <button
+                type="button"
+                key={item.id}
+                className={`pcard-swatch ${colorClass(item.title)} ${item.id === selectedId ? "active" : ""}`}
+                aria-label={item.title}
+                aria-pressed={item.id === selectedId}
+                title={item.title}
+                onClick={() => {
+                  setSelectedId(item.id);
+                }}
+                onMouseEnter={() => {
+                  setSelectedId(item.id);
+                }}
+              />
+            ))}
+            {variants.length > 6 && <span>+{variants.length - 6}</span>}
+          </div>
+        )}
+      </div>
     </article>
   );
 }
 export function ProductShelf({
   title,
   subtitle,
+  slug,
   products,
 }: {
   readonly title: string;
   readonly subtitle?: string;
+  readonly slug: string;
   readonly products: ReadonlyArray<Product>;
-}): ReactElement {
+}): ReactElement | null {
+  if (products.length === 0) {
+    return null;
+  }
   return (
     <section className="section container-store">
       <div className="section-heading">
@@ -51,48 +101,34 @@ export function ProductShelf({
           <h2>{title}</h2>
           {subtitle !== undefined && <p>{subtitle}</p>}
         </div>
-        <Link
-          className="text-link"
-          to="/colecao/$slug"
-          params={{ slug: title === "Black Friday" ? "black-friday" : "acessorios" }}
-        >
-          Ver tudo <ArrowUpRight size={17} />
+        <Link className="text-link" to="/colecao/$slug" params={{ slug }}>
+          Ver tudo <ArrowRight size={16} />
         </Link>
       </div>
-      <div className={`product-grid ${products.length === 3 ? "three-products" : ""}`}>
+      <div className="product-grid">
         {products.map((product) => (
           <ProductCard key={product.id} product={product} />
         ))}
       </div>
-      {products.length === 0 && <p>Nenhum produto encontrado.</p>}
     </section>
   );
 }
+const promises = [
+  { title: "Frete grátis", text: "Para todo o Brasil, sem valor mínimo." },
+  { title: "Envio em até 2 dias úteis", text: "Com código de rastreio por e-mail e WhatsApp." },
+  { title: "Troca em 7 dias", text: "Não serviu ou não gostou? Nós trocamos." },
+  { title: "Pague como preferir", text: "Pix na hora, cartão em até 12x ou boleto." },
+];
 export function TrustBand(): ReactElement {
   return (
-    <section className="trust-band">
-      <div className="trust-inner container-store">
-        <div className="trust-item">
-          <Truck />
-          <div>
-            <h3>Frete grátis</h3>
-            <p>Para todo o Brasil, sem pedido mínimo</p>
+    <section className="promise-band">
+      <div className="container-store promise-grid">
+        {promises.map((promise) => (
+          <div key={promise.title} className="promise">
+            <h3>{promise.title}</h3>
+            <p>{promise.text}</p>
           </div>
-        </div>
-        <div className="trust-item">
-          <RotateCcw />
-          <div>
-            <h3>Satisfação garantida</h3>
-            <p>7 dias para trocar ou devolver</p>
-          </div>
-        </div>
-        <div className="trust-item">
-          <ShieldCheck />
-          <div>
-            <h3>Pagamento seguro</h3>
-            <p>Pix, cartão em até 12x e boleto</p>
-          </div>
-        </div>
+        ))}
       </div>
     </section>
   );

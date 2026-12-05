@@ -11,7 +11,9 @@ import {
   SheetDescription,
 } from "@/components/ui/sheet";
 import { money } from "@/data/products";
-import { cartItemTotal, useCartStore } from "@/stores/cart";
+import { offerFromTags } from "@/lib/offers";
+import { cartItemTotal, cartListTotal, useCartStore } from "@/stores/cart";
+import type { CartItem } from "@/stores/cart";
 import { ProductVisual } from "./product-visual";
 export function CartDrawer(): ReactElement {
   const {
@@ -32,8 +34,26 @@ export function CartDrawer(): ReactElement {
     }
   }, [open, syncCart]);
   const subtotal = items.reduce((sum, item) => sum + cartItemTotal(item, items), 0);
+  const saving = Math.max(cartListTotal(items) - subtotal, 0);
+  function nudge(item: Readonly<CartItem>): string | null {
+    const quantity = items
+      .filter((entry) => entry.product.id === item.product.id)
+      .reduce((sum, entry) => sum + entry.quantity, 0);
+    const offer = offerFromTags(item.product.tags);
+    if (offer === "run-slim" && quantity % 2 === 1) {
+      return "Adicione mais 1: ela sai de graça";
+    }
+    if (offer === "flex-treino" && quantity === 1) {
+      return "Leve 2 e ganhe 10% OFF";
+    }
+    if (offer === "flex-treino" && quantity === 2) {
+      return "Leve 3 e ganhe 15% OFF";
+    }
+    return null;
+  }
   const promotionPending = Math.abs(subtotal - shopifySubtotal) > 0.02;
   const busy = isLoading || isSyncing;
+  const units = items.reduce((sum, item) => sum + item.quantity, 0);
   function checkout(): void {
     if (promotionPending) {
       toast.error("As ofertas precisam ser ativadas no Shopify antes de finalizar esta compra.");
@@ -51,7 +71,7 @@ export function CartDrawer(): ReactElement {
           <SheetDescription>
             {items.length === 0
               ? "Seu próximo treino começa aqui."
-              : `${items.reduce((sum, item) => sum + item.quantity, 0)} itens para acompanhar sua rotina`}
+              : `${units} ${units === 1 ? "item" : "itens"} para acompanhar sua rotina`}
           </SheetDescription>
         </SheetHeader>
         <div className="cart-items">
@@ -118,6 +138,18 @@ export function CartDrawer(): ReactElement {
                     </Button>
                     <strong className="text-sm">{money(cartItemTotal(item, items))}</strong>
                   </div>
+                  {nudge(item) !== null && item.quantity < 10 && (
+                    <button
+                      type="button"
+                      className="cart-nudge"
+                      disabled={busy}
+                      onClick={() => {
+                        void updateQuantity(item.variantId, item.quantity + 1);
+                      }}
+                    >
+                      <Plus size={14} /> {nudge(item)}
+                    </button>
+                  )}
                 </div>
               </div>
             ))
@@ -125,7 +157,16 @@ export function CartDrawer(): ReactElement {
         </div>
         {items.length > 0 && (
           <div className="cart-bottom">
-            <p className="mb-3 text-xs text-mute">Frete grátis para todo o Brasil</p>
+            <div className="cart-row">
+              <span>Frete</span>
+              <span className="cart-free">Grátis</span>
+            </div>
+            {saving > 0.009 && (
+              <div className="cart-row">
+                <span>Você economiza</span>
+                <span className="cart-free">{money(saving)}</span>
+              </div>
+            )}
             <div className="cart-total">
               <span>Subtotal</span>
               <span>{money(subtotal)}</span>

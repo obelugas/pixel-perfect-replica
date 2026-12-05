@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { ReactElement, ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Menu, Search, ShoppingBag, UserRound, Truck, X } from "lucide-react";
+import { ArrowRight, Menu, Search, ShoppingBag, UserRound, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -12,14 +12,21 @@ import {
   SheetTitle,
   SheetDescription,
 } from "@/components/ui/sheet";
-import { collections } from "@/data/products";
+import { collections, money, productsIn } from "@/data/products";
 import { productsQuery } from "@/lib/shopify";
 import { useCartStore } from "@/stores/cart";
 import { CartDrawer } from "./cart-drawer";
+import { ProductVisual } from "./product-visual";
 export function Logo(): ReactElement {
   return (
     <span className="logo">
-      KADÊNCI<span>A</span>
+      <svg viewBox="0 0 22 20" aria-hidden="true" className="logo-mark">
+        <rect x="0" y="8" width="4" height="12" />
+        <rect x="6" y="2" width="4" height="18" />
+        <rect x="12" y="11" width="4" height="9" />
+        <rect x="18" y="5" width="4" height="15" />
+      </svg>
+      KADÊNCIA
     </span>
   );
 }
@@ -35,17 +42,20 @@ export function StoreShell({ children }: { readonly children: ReactNode }): Reac
   const matching = products.filter((product) =>
     product.title.toLocaleLowerCase("pt-BR").includes(term.toLocaleLowerCase("pt-BR")),
   );
+  const visibleCollections = collections.filter(
+    (collection) => products.length === 0 || productsIn(collection.slug, products).length > 0,
+  );
   return (
     <>
       <div className="announcement">
-        <strong>FRETE GRÁTIS</strong> para todo o Brasil <span className="mx-2">·</span> Black
-        Friday com até <strong>45% OFF</strong>
+        <strong>Frete grátis</strong> para todo o Brasil
+        <span className="announcement-extra">
+          {" "}
+          · Até <strong>45% OFF</strong> enquanto durar o estoque
+        </span>
       </div>
       <header className="store-header">
         <div className="header-main container-store">
-          <div className="header-note">
-            <Truck size={17} /> Seu ritmo. Nossa entrega.
-          </div>
           <Button
             className="mobile-menu-button"
             variant="header"
@@ -58,9 +68,25 @@ export function StoreShell({ children }: { readonly children: ReactNode }): Reac
           >
             {menu ? <X /> : <Menu />}
           </Button>
-          <Link to="/" aria-label="KADÊNCIA, início">
+          <Link to="/" aria-label="KADÊNCIA, início" className="header-logo">
             <Logo />
           </Link>
+          <nav className={`header-nav ${menu ? "mobile-open" : ""}`} aria-label="Categorias">
+            {visibleCollections.map((collection) => (
+              <Link
+                key={collection.slug}
+                to="/colecao/$slug"
+                params={{ slug: collection.slug }}
+                activeProps={{ className: "active" }}
+                className={collection.slug === "black-friday" ? "nav-sale" : ""}
+                onClick={() => {
+                  setMenu(false);
+                }}
+              >
+                {collection.title}
+              </Link>
+            ))}
+          </nav>
           <div className="header-actions">
             <Button
               variant="header"
@@ -93,24 +119,10 @@ export function StoreShell({ children }: { readonly children: ReactNode }): Reac
               }}
             >
               <ShoppingBag size={20} />
-              <span className="cart-counter">{count}</span>
+              {count > 0 && <span className="cart-counter">{count}</span>}
             </Button>
           </div>
         </div>
-        <nav className={`header-nav ${menu ? "mobile-open" : ""}`} aria-label="Categorias">
-          {collections.map((collection) => (
-            <Link
-              key={collection.slug}
-              to="/colecao/$slug"
-              params={{ slug: collection.slug }}
-              onClick={() => {
-                setMenu(false);
-              }}
-            >
-              {collection.title}
-            </Link>
-          ))}
-        </nav>
       </header>
       <main>{children}</main>
       <footer className="store-footer">
@@ -128,7 +140,7 @@ export function StoreShell({ children }: { readonly children: ReactNode }): Reac
             <div>
               <h3>Loja</h3>
               <div className="footer-links">
-                {collections.map((collection) => (
+                {visibleCollections.map((collection) => (
                   <Link
                     key={collection.slug}
                     to="/colecao/$slug"
@@ -147,7 +159,7 @@ export function StoreShell({ children }: { readonly children: ReactNode }): Reac
                     <Button
                       variant="header"
                       key={label}
-                      className="h-auto min-h-8 justify-start p-0 text-xs font-normal"
+                      className="h-auto min-h-8 justify-start p-0 text-[15px] font-normal hover:bg-transparent hover:text-lime"
                       onClick={() => {
                         setHelp(label);
                       }}
@@ -213,7 +225,16 @@ export function StoreShell({ children }: { readonly children: ReactNode }): Reac
                 setSearch(false);
               }}
             >
-              {product.title}
+              <span className="search-art">
+                <ProductVisual
+                  product={product}
+                  color={product.variants.nodes[0]?.title ?? "Preto"}
+                />
+              </span>
+              <span>
+                {product.title}
+                <small>{money(product.variants.nodes[0]?.price.amount ?? "0")}</small>
+              </span>
             </Link>
           ))}
           {matching.length === 0 && (

@@ -1,18 +1,17 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactElement } from "react";
 import { z } from "zod";
 import {
-  ArrowLeft,
   ChevronRight,
   Minus,
   Plus,
-  RotateCcw,
-  ShieldCheck,
-  Truck,
   ShoppingBag,
   Loader2,
+  Truck,
+  RotateCcw,
+  ShieldCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,8 +22,23 @@ import {
 } from "@/components/ui/accordion";
 import { ProductVisual } from "@/components/product-visual";
 import { ProductCard } from "@/components/product-card";
-import { colorClass, faqs, money, productSpecs } from "@/data/products";
+import {
+  colorClass,
+  discountPercent,
+  faqs,
+  homeCollection,
+  money,
+  productSpecs,
+} from "@/data/products";
 import type { Product } from "@/data/products";
+import {
+  bundleOptions,
+  clampQuantity,
+  offerFromTags,
+  offerHeadline,
+  offerTotal,
+} from "@/lib/offers";
+import { deliveryWindow } from "@/lib/delivery";
 import { productsQuery } from "@/lib/shopify";
 import { useCartStore } from "@/stores/cart";
 export const Route = createFileRoute("/produto/$slug")({
@@ -52,179 +66,249 @@ export const Route = createFileRoute("/produto/$slug")({
   },
   component: ProductPage,
 });
-function ProductPage() {
+function ProductPage(): ReactElement {
   const product = Route.useLoaderData();
   return <ProductDetail key={product.id} product={product} />;
 }
-function ProductDetail({ product }: { readonly product: Product }): ReactElement {
-  const [selectedId, setSelectedId] = useState(product.variants.nodes[0]?.id ?? "");
-  const [quantity, setQuantity] = useState(1);
+function useRecentlySeen(productId: string): Array<string> {
   const [recent, setRecent] = useState<Array<string>>([]);
-  const { data: products } = useSuspenseQuery(productsQuery);
-  const addItem = useCartStore((state) => state.addItem);
-  const busy = useCartStore((state) => state.isLoading || state.isSyncing);
-  const variant = product.variants.nodes.find((item) => item.id === selectedId);
-  const color = variant?.title ?? "Preto";
-  const price = Number(variant?.price.amount ?? "0");
-  const oldPrice = Number(variant?.compareAtPrice?.amount ?? "0");
-  const discount = oldPrice > price ? Math.round((1 - price / oldPrice) * 100) : 0;
   useEffect(() => {
     try {
       const saved: unknown = JSON.parse(localStorage.getItem("kadencia-recent") ?? "[]");
       const previous = z.array(z.string()).parse(saved);
-      setRecent(previous.filter((id) => id !== product.id));
+      setRecent(previous.filter((id) => id !== productId));
       localStorage.setItem(
         "kadencia-recent",
-        JSON.stringify([product.id, ...previous.filter((id) => id !== product.id)].slice(0, 5)),
+        JSON.stringify([productId, ...previous.filter((id) => id !== productId)].slice(0, 5)),
       );
     } catch {
       setRecent([]);
     }
-  }, [product.id]);
-  const recentlySeen = recent
-    .flatMap((id) => products.filter((item) => item.id === id))
-    .slice(0, 4);
-  const offer = product.tags.includes("run-slim")
-    ? "Compre 1, leve 2. A cada duas unidades, você paga apenas uma."
-    : product.tags.includes("flex-treino")
-      ? "Mais treino, mais desconto: 10% em 2 unidades e 15% a partir de 3."
-      : product.title.includes("Aero")
-        ? "Black Friday 45% OFF. Preço válido enquanto durar o estoque desta remessa."
-        : null;
+  }, [productId]);
+  return recent;
+}
+function ProductDetail({ product }: { readonly product: Product }): ReactElement {
+  const { data: products } = useSuspenseQuery(productsQuery);
+  const variants = product.variants.nodes;
+  const [selectedId, setSelectedId] = useState(variants[0]?.id ?? "");
+  const offer = offerFromTags(product.tags);
+  const variant = variants.find((item) => item.id === selectedId);
+  const price = Number(variant?.price.amount ?? "0");
+  const listPrice = Number(variant?.compareAtPrice?.amount ?? "0");
+  const bundles = bundleOptions(offer, price);
+  const [quantity, setQuantity] = useState(bundles[0]?.quantity ?? 1);
+  const [delivery, setDelivery] = useState<string | null>(null);
+  const [showBar, setShowBar] = useState(false);
+  const buyRef = useRef<HTMLDivElement>(null);
+  const addItem = useCartStore((state) => state.addItem);
+  const busy = useCartStore((state) => state.isLoading || state.isSyncing);
+  const recent = useRecentlySeen(product.id);
+  const color = variant?.title ?? "Preto";
+  const discount = discountPercent(variant);
+  const total = offerTotal(price, quantity, offer);
+  const saving = Math.max(listPrice * quantity - total, 0);
+  const available = variant?.availableForSale === true;
+  const back = homeCollection(product);
+  const headline = offerHeadline(offer);
+  useEffect(() => {
+    setDelivery(deliveryWindow(new Date()));
+  }, []);
+  useEffect(() => {
+    const target = buyRef.current;
+    if (target === null) {
+      return () => {};
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      setShowBar(entry !== undefined && !entry.isIntersecting && entry.boundingClientRect.top < 0);
+    });
+    observer.observe(target);
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
+  function buy(): void {
+    if (variant !== undefined) {
+      void addItem(product, variant, quantity);
+    }
+  }
+  const seen = recent.flatMap((id) => products.filter((item) => item.id === id)).slice(0, 4);
+  const related =
+    seen.length > 0 ? seen : products.filter((item) => item.id !== product.id).slice(0, 4);
+  const buyLabel = available ? `Adicionar · ${money(total)}` : "Esgotado nesta cor";
   return (
     <>
       <section className="section container-store">
         <nav className="breadcrumb" aria-label="Navegação estrutural">
           <Link to="/">Início</Link>
           <ChevronRight size={13} />
-          <Link to="/colecao/$slug" params={{ slug: "acessorios" }}>
-            Acessórios
+          <Link to="/colecao/$slug" params={{ slug: back.slug }}>
+            {back.title}
           </Link>
           <ChevronRight size={13} />
           <span className="truncate">{product.title}</span>
         </nav>
         <div className="product-detail">
-          <div>
+          <div className="detail-gallery">
             <div className="detail-image">
-              <ProductVisual product={product} color={color} />
+              {discount > 0 && <span className="pcard-off">-{discount}%</span>}
+              <div key={color} className="hero-swap">
+                <ProductVisual product={product} color={color} />
+              </div>
             </div>
-            <div className="thumbnails">
-              {product.variants.nodes.map((item) => (
-                <Button
-                  key={item.id}
-                  variant="quiet"
-                  className={`thumbnail ${item.id === selectedId ? "active" : ""}`}
-                  aria-label={`Ver ${item.title}`}
-                  aria-pressed={item.id === selectedId}
-                  onClick={() => {
-                    setSelectedId(item.id);
-                  }}
-                >
-                  <ProductVisual product={product} color={item.title} />
-                </Button>
-              ))}
-            </div>
+            {variants.length > 1 && (
+              <div className="thumbnails">
+                {variants.map((item) => (
+                  <button
+                    type="button"
+                    key={item.id}
+                    className={`thumbnail ${item.id === selectedId ? "active" : ""}`}
+                    aria-label={`Ver ${item.title}`}
+                    aria-pressed={item.id === selectedId}
+                    onClick={() => {
+                      setSelectedId(item.id);
+                    }}
+                  >
+                    <ProductVisual product={product} color={item.title} />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
-          <div>
-            <div className="eyebrow mb-4 text-mute">Seu treino, no seu ritmo</div>
+          <div className="detail-info">
+            <p className="detail-type">{product.productType}</p>
             <h1 className="detail-title">{product.title}</h1>
             <div className="detail-price">
-              {oldPrice > 0 && <del>{money(oldPrice)}</del>}
               <strong>{money(price)}</strong>
+              {listPrice > price && <del>{money(listPrice)}</del>}
               {discount > 0 && <span className="discount-badge">-{discount}%</span>}
             </div>
-            <p className="installments">ou 12x de {money(price / 12)} · 5% OFF no Pix</p>
-            <p className="text-sm">
-              Cor: <strong>{color}</strong>
-            </p>
-            <div className="swatches">
-              {product.variants.nodes.map((item) => (
-                <Button
-                  key={item.id}
-                  variant="quiet"
-                  title={item.title}
-                  className={`swatch ${colorClass(item.title)} ${selectedId === item.id ? "active" : ""}`}
-                  aria-label={`Selecionar cor ${item.title}`}
-                  aria-pressed={selectedId === item.id}
-                  onClick={() => {
-                    setSelectedId(item.id);
-                  }}
-                />
-              ))}
-            </div>
-            {offer !== null && <div className="offer-box">{offer}</div>}
-            <div className="purchase-row">
-              <div className="quantity-picker">
-                <Button
-                  size="touch"
-                  variant="quiet"
-                  aria-label="Diminuir quantidade"
-                  disabled={quantity <= 1}
-                  onClick={() => {
-                    setQuantity(quantity - 1);
-                  }}
-                >
-                  <Minus />
-                </Button>
-                <span aria-live="polite">{quantity}</span>
-                <Button
-                  size="touch"
-                  variant="quiet"
-                  aria-label="Aumentar quantidade"
-                  disabled={quantity >= 10}
-                  onClick={() => {
-                    setQuantity(quantity + 1);
-                  }}
-                >
-                  <Plus />
-                </Button>
+            <p className="installments">em até 12x no cartão, Pix ou boleto</p>
+            {headline !== null && <p className="offer-box">{headline}</p>}
+            <div className="detail-block">
+              <p className="detail-label">
+                Cor: <strong>{color}</strong>
+              </p>
+              <div className="swatches">
+                {variants.map((item) => (
+                  <button
+                    type="button"
+                    key={item.id}
+                    title={item.title}
+                    className={`swatch ${colorClass(item.title)} ${selectedId === item.id ? "active" : ""} ${item.availableForSale ? "" : "sold"}`}
+                    aria-label={`Selecionar cor ${item.title}`}
+                    aria-pressed={selectedId === item.id}
+                    onClick={() => {
+                      setSelectedId(item.id);
+                    }}
+                  />
+                ))}
               </div>
+            </div>
+            {bundles.length > 0 ? (
+              <fieldset className="bundles">
+                <legend className="detail-label">Escolha seu kit</legend>
+                {bundles.map((bundle) => (
+                  <label
+                    key={bundle.quantity}
+                    className={`bundle ${quantity === bundle.quantity ? "active" : ""}`}
+                  >
+                    <input
+                      type="radio"
+                      name="kit"
+                      checked={quantity === bundle.quantity}
+                      onChange={() => {
+                        setQuantity(bundle.quantity);
+                      }}
+                    />
+                    <span className="bundle-text">
+                      <b>{bundle.label}</b>
+                      <small>{bundle.note}</small>
+                    </span>
+                    <span className="bundle-price">
+                      <b>{money(bundle.total)}</b>
+                      <small>{money(bundle.each)} cada</small>
+                    </span>
+                    {bundle.best && <span className="bundle-flag">Menor preço por unidade</span>}
+                  </label>
+                ))}
+              </fieldset>
+            ) : null}
+            <div className="purchase-row" ref={buyRef}>
+              {bundles.length === 0 && (
+                <div className="quantity-picker">
+                  <Button
+                    size="touch"
+                    variant="quiet"
+                    aria-label="Diminuir quantidade"
+                    disabled={quantity <= 1}
+                    onClick={() => {
+                      setQuantity(clampQuantity(quantity - 1));
+                    }}
+                  >
+                    <Minus />
+                  </Button>
+                  <span aria-live="polite">{quantity}</span>
+                  <Button
+                    size="touch"
+                    variant="quiet"
+                    aria-label="Aumentar quantidade"
+                    disabled={quantity >= 10}
+                    onClick={() => {
+                      setQuantity(clampQuantity(quantity + 1));
+                    }}
+                  >
+                    <Plus />
+                  </Button>
+                </div>
+              )}
               <Button
                 variant="brand"
                 size="brand"
                 className="buy-button flex-1"
-                disabled={busy || variant === undefined || !variant.availableForSale}
-                onClick={() => {
-                  if (variant !== undefined) {
-                    void addItem(product, variant, quantity);
-                  }
-                }}
+                disabled={busy || variant === undefined || !available}
+                onClick={buy}
               >
                 {busy ? <Loader2 className="animate-spin" /> : <ShoppingBag />}
-                {variant?.availableForSale === false ? "Esgotado" : "Adicionar ao carrinho"}
+                {buyLabel}
               </Button>
             </div>
-            <p className="stock">
-              ●{" "}
-              {variant?.availableForSale === true
-                ? "Em estoque, envio em até 2 dias úteis"
-                : "Indisponível nesta cor"}
-            </p>
-            <div className="detail-trust">
-              <div>
+            {saving > 0.009 && (
+              <p className="saving">Você economiza {money(saving)} nesta compra.</p>
+            )}
+            <ul className="detail-facts">
+              <li>
                 <Truck />
-                <span>Frete grátis</span>
-              </div>
-              <div>
+                <span>
+                  <b>Frete grátis.</b>{" "}
+                  {available ? "Envio em até 2 dias úteis" : "Indisponível nesta cor"}
+                  {available && delivery !== null && <>, chega entre {delivery}.</>}
+                </span>
+              </li>
+              <li>
                 <RotateCcw />
-                <span>Satisfação garantida</span>
-              </div>
-              <div>
+                <span>
+                  <b>Troca em 7 dias</b> após o recebimento, sem burocracia.
+                </span>
+              </li>
+              <li>
                 <ShieldCheck />
-                <span>Pagamento seguro</span>
-              </div>
-            </div>
-            <div className="product-description">
-              <h3>Feito para acompanhar você.</h3>
-              <p>{product.description}</p>
-              <ul>
-                {productSpecs(product).map((spec) => (
-                  <li key={spec}>{spec}</li>
-                ))}
-              </ul>
-              <p>Cada pedido sai embalado com cuidado e com código de rastreio.</p>
-            </div>
-            <Accordion type="single" collapsible className="mt-6">
+                <span>
+                  <b>Pagamento seguro</b> no checkout Shopify. Nós não guardamos dados do cartão.
+                </span>
+              </li>
+            </ul>
+            <Accordion type="single" collapsible defaultValue="sobre" className="detail-accordion">
+              <AccordionItem value="sobre">
+                <AccordionTrigger>Sobre o produto</AccordionTrigger>
+                <AccordionContent className="product-description">
+                  <p>{product.description}</p>
+                  <ul>
+                    {productSpecs(product).map((spec) => (
+                      <li key={spec}>{spec}</li>
+                    ))}
+                  </ul>
+                </AccordionContent>
+              </AccordionItem>
               {faqs.map((faq, index) => (
                 <AccordionItem key={faq.title} value={`faq-${index}`}>
                   <AccordionTrigger>{faq.title}</AccordionTrigger>
@@ -237,26 +321,36 @@ function ProductDetail({ product }: { readonly product: Product }): ReactElement
           </div>
         </div>
       </section>
-      <section className="section container-store">
-        <div className="section-heading">
-          <h2>Visto recentemente</h2>
+      {related.length > 0 && (
+        <section className="section container-store">
+          <div className="section-heading">
+            <h2>{seen.length > 0 ? "Visto recentemente" : "Combina com"}</h2>
+          </div>
+          <div className="product-grid">
+            {related.map((item) => (
+              <ProductCard key={item.id} product={item} />
+            ))}
+          </div>
+        </section>
+      )}
+      <div className={`buy-bar ${showBar ? "show" : ""}`} aria-hidden={!showBar}>
+        <div className="buy-bar-info">
+          <b>{money(total)}</b>
+          <span>
+            {color}
+            {quantity > 1 ? ` · ${quantity} un.` : ""}
+          </span>
         </div>
-        <div className="product-grid">
-          {recentlySeen.map((item) => (
-            <ProductCard key={item.id} product={item} />
-          ))}
-        </div>
-        {recentlySeen.length === 0 && (
-          <p className="text-sm text-mute">Nenhum produto visto anteriormente.</p>
-        )}
-        <div className="mt-9">
-          <Button variant="outline" size="brand" asChild>
-            <Link to="/colecao/$slug" params={{ slug: "black-friday" }}>
-              <ArrowLeft /> Voltar à Black Friday
-            </Link>
-          </Button>
-        </div>
-      </section>
+        <Button
+          variant="brand"
+          size="brand"
+          tabIndex={showBar ? 0 : -1}
+          disabled={busy || variant === undefined || !available}
+          onClick={buy}
+        >
+          {busy ? <Loader2 className="animate-spin" /> : "Comprar"}
+        </Button>
+      </div>
     </>
   );
 }
