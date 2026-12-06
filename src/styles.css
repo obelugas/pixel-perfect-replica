@@ -926,7 +926,8 @@
   overflow: hidden;
 }
 .detail-image svg,
-.detail-image img {
+.detail-image img,
+.detail-image video {
   width: 100%;
   height: 100%;
   object-fit: contain;
@@ -938,6 +939,7 @@
   margin-top: 12px;
 }
 .thumbnail {
+  position: relative;
   width: 76px;
   height: 76px;
   padding: 0;
@@ -952,6 +954,25 @@
 .thumbnail svg {
   width: 100%;
   height: 100%;
+}
+.thumbnail img,
+.thumbnail video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.thumbnail-play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: rgb(0 0 0 / 0.25);
+}
+.thumbnail-play svg {
+  width: 20px;
+  height: 20px;
 }
 .detail-type {
   color: var(--muted-foreground);
