@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
+import { useEffect, useRef } from "react";
 import type { ReactElement } from "react";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -31,6 +32,40 @@ export const Route = createFileRoute("/")({
   }),
   component: Index,
 });
+// Muted, looping clip. React does not render the muted attribute on the server,
+// so it is set on mount before play(); reduced-motion visitors keep the still cover.
+function HeroVideo(): ReactElement {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const video = ref.current;
+    if (video === null) {
+      return;
+    }
+    video.muted = true;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      video.pause();
+      return;
+    }
+    video.play().catch(() => {
+      // Autoplay blocked: the cover image stays in place.
+    });
+  }, []);
+  return (
+    <video
+      ref={ref}
+      className="hero-video"
+      src="/hero-treino.mp4"
+      poster="/hero-treino-capa.webp"
+      width={1088}
+      height={720}
+      muted
+      loop
+      playsInline
+      preload="auto"
+      aria-label="Uma mulher e um homem treinando com kettlebell na academia"
+    />
+  );
+}
 function Hero({ product }: { readonly product: Product }): ReactElement {
   return (
     <section className="hero">
@@ -56,14 +91,7 @@ function Hero({ product }: { readonly product: Product }): ReactElement {
           </div>
         </div>
         <div className="hero-stage">
-          <img
-            className="hero-photo"
-            src="/hero-treino.webp"
-            alt="Uma mulher e um homem treinando com kettlebell na academia"
-            width={1194}
-            height={1024}
-            fetchPriority="high"
-          />
+          <HeroVideo />
         </div>
       </div>
     </section>

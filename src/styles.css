@@ -259,30 +259,86 @@
 }
 .hero-stage {
   position: relative;
-  align-self: end;
-  margin-bottom: -64px;
-  display: flex;
-  justify-content: center;
+  border-radius: 24px;
+  overflow: hidden;
+  aspect-ratio: 1088 / 720;
+  background: var(--night2);
+  box-shadow: 0 30px 80px -30px color-mix(in srgb, var(--lime) 45%, transparent);
+  animation: hero-stage 1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s both;
 }
-.hero-stage::before {
+.hero-stage::after {
   content: "";
   position: absolute;
-  inset: 12% 4% 0;
-  background: radial-gradient(
-    ellipse 60% 55% at 50% 60%,
-    color-mix(in srgb, var(--lime) 38%, transparent),
-    transparent 70%
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ice) 10%, transparent);
+  background: linear-gradient(
+    180deg,
+    transparent 60%,
+    color-mix(in srgb, var(--night) 50%, transparent)
   );
   pointer-events: none;
 }
-.hero-photo {
-  position: relative;
+.hero-video {
   display: block;
   width: 100%;
-  height: auto;
-  max-height: 600px;
-  object-fit: contain;
-  object-position: bottom;
+  height: 100%;
+  object-fit: cover;
+}
+@keyframes hero-stage {
+  from {
+    opacity: 0;
+    scale: 0.94;
+    translate: 0 24px;
+  }
+}
+.hero-copy > * {
+  animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.hero-copy > :nth-child(2) {
+  animation-delay: 0.08s;
+}
+.hero-copy > :nth-child(3) {
+  animation-delay: 0.2s;
+}
+.hero-copy > :nth-child(4) {
+  animation-delay: 0.3s;
+}
+.hero h1 span {
+  animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.18s both;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 28px;
+  }
+}
+.hero-actions a svg {
+  transition: translate 0.25s ease;
+}
+.hero-actions a:hover svg {
+  translate: 4px 0;
+}
+/* Sections fade up as they scroll in, where the browser supports scroll timelines. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .section-heading,
+    .pcard,
+    .deal,
+    .manifesto h2,
+    .manifesto-points > div,
+    .promise {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    translate: 0 48px;
+  }
 }
 .hero-swap {
   width: 100%;
@@ -1448,9 +1504,6 @@
     grid-template-columns: 1fr;
     gap: 28px;
     padding-block: 28px 40px;
-  }
-  .hero-stage {
-    margin-bottom: -40px;
   }
   .hero h1 {
     margin: 12px 0 18px;
