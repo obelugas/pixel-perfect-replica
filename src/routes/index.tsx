@@ -60,8 +60,8 @@ function Hero({ product }: { readonly product: Product }): ReactElement {
             className="hero-photo"
             src="/hero-treino.webp"
             alt="Uma mulher e um homem treinando com kettlebell na academia"
-            width={1400}
-            height={933}
+            width={1194}
+            height={1024}
             fetchPriority="high"
           />
         </div>

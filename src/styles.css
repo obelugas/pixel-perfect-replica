@@ -259,27 +259,30 @@
 }
 .hero-stage {
   position: relative;
-  border-radius: 24px;
-  overflow: hidden;
-  aspect-ratio: 4 / 3.4;
-  background: var(--night2);
+  align-self: end;
+  margin-bottom: -64px;
+  display: flex;
+  justify-content: center;
 }
-.hero-stage::after {
+.hero-stage::before {
   content: "";
   position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    transparent 62%,
-    color-mix(in srgb, var(--night) 55%, transparent)
+  inset: 12% 4% 0;
+  background: radial-gradient(
+    ellipse 60% 55% at 50% 60%,
+    color-mix(in srgb, var(--lime) 38%, transparent),
+    transparent 70%
   );
   pointer-events: none;
 }
 .hero-photo {
+  position: relative;
+  display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 52% 30%;
+  height: auto;
+  max-height: 600px;
+  object-fit: contain;
+  object-position: bottom;
 }
 .hero-swap {
   width: 100%;
@@ -1447,8 +1450,7 @@
     padding-block: 28px 40px;
   }
   .hero-stage {
-    order: -1;
-    aspect-ratio: 4 / 3;
+    margin-bottom: -40px;
   }
   .hero h1 {
     margin: 12px 0 18px;
