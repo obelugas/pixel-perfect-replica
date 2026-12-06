@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactElement } from "react";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -32,38 +32,60 @@ export const Route = createFileRoute("/")({
   }),
   component: Index,
 });
-// Muted, looping clip. React does not render the muted attribute on the server,
-// so it is set on mount before play(); reduced-motion visitors keep the still cover.
+const heroClips = ["/hero-treino-1.mp4", "/hero-treino-2.mp4", "/hero-treino-3.mp4"] as const;
+// Seconds before a clip ends when the next one starts, so they cross-fade.
+const clipOverlap = 0.6;
+
+// Three muted clips stacked and played in turn, forever. React does not render the
+// muted attribute on the server, so it is set on mount before play(); reduced-motion
+// visitors keep the still cover of the first clip.
 function HeroVideo(): ReactElement {
-  const ref = useRef<HTMLVideoElement>(null);
+  const refs = useRef<Array<HTMLVideoElement | null>>([]);
+  const [active, setActive] = useState(0);
+  const [still, setStill] = useState(false);
   useEffect(() => {
-    const video = ref.current;
-    if (video === null) {
+    for (const video of refs.current) {
+      if (video !== null) {
+        video.muted = true;
+      }
+    }
+    setStill(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }, []);
+  useEffect(() => {
+    const video = refs.current[active];
+    if (still || video === null || video === undefined) {
       return;
     }
-    video.muted = true;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      video.pause();
-      return;
-    }
+    video.currentTime = 0;
     video.play().catch(() => {
       // Autoplay blocked: the cover image stays in place.
     });
-  }, []);
+  }, [active, still]);
   return (
-    <video
-      ref={ref}
-      className="hero-video"
-      src="/hero-treino.mp4"
-      poster="/hero-treino-capa.webp"
-      width={1088}
-      height={720}
-      muted
-      loop
-      playsInline
-      preload="auto"
-      aria-label="Uma mulher e um homem treinando com kettlebell na academia"
-    />
+    <div className="hero-clips">
+      {heroClips.map((src, position) => (
+        <video
+          key={src}
+          ref={(element) => {
+            refs.current[position] = element;
+          }}
+          className={`hero-video ${position === active ? "active" : ""}`}
+          src={src}
+          poster={position === 0 ? "/hero-treino-capa.webp" : undefined}
+          muted
+          playsInline
+          preload="auto"
+          aria-hidden={position !== active}
+          onTimeUpdate={(event) => {
+            const video = event.currentTarget;
+            if (position === active && video.duration - video.currentTime < clipOverlap) {
+              setActive((position + 1) % heroClips.length);
+            }
+          }}
+        />
+      ))}
+      <span className="sr-only">Uma mulher e um homem treinando com kettlebell na academia</span>
+    </div>
   );
 }
 function Hero({ product }: { readonly product: Product }): ReactElement {
