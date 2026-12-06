@@ -1,12 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
 import type { ReactElement } from "react";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ProductVisual } from "@/components/product-visual";
 import { ProductShelf, TrustBand } from "@/components/product-card";
-import { colorClass, discountPercent, money, productsIn } from "@/data/products";
+import { productsIn } from "@/data/products";
 import type { Product } from "@/data/products";
 import { offerFromTags } from "@/lib/offers";
 import { productsQuery } from "@/lib/shopify";
@@ -33,24 +32,6 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 function Hero({ product }: { readonly product: Product }): ReactElement {
-  const variants = product.variants.nodes;
-  const [index, setIndex] = useState(0);
-  const [touched, setTouched] = useState(false);
-  useEffect(() => {
-    if (touched || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      return () => {};
-    }
-    const timer = window.setInterval(() => {
-      setIndex((current) => (current + 1) % Math.max(variants.length, 1));
-    }, 2600);
-    return () => {
-      window.clearInterval(timer);
-    };
-  }, [touched, variants.length]);
-  const variant = variants[index] ?? variants[0];
-  const color = variant?.title ?? "Preto";
-  const price = Number(variant?.price.amount ?? "0");
-  const discount = discountPercent(variant);
   return (
     <section className="hero">
       <div className="container-store hero-inner">
@@ -63,16 +44,6 @@ function Hero({ product }: { readonly product: Product }): ReactElement {
             Acessórios de treino leves, que secam rápido e aguentam a rotina. Nós cuidamos do
             equipamento. Você só precisa aparecer.
           </p>
-          <div className="hero-deal">
-            <span className="hero-deal-name">{product.title}</span>
-            <div className="hero-deal-price">
-              <strong>{money(price)}</strong>
-              {variant?.compareAtPrice !== null && variant?.compareAtPrice !== undefined && (
-                <del>{money(variant.compareAtPrice.amount)}</del>
-              )}
-              {discount > 0 && <span className="discount-badge">-{discount}%</span>}
-            </div>
-          </div>
           <div className="hero-actions">
             <Button variant="brand" size="brand" asChild>
               <Link to="/produto/$slug" params={{ slug: product.handle }}>
@@ -85,36 +56,14 @@ function Hero({ product }: { readonly product: Product }): ReactElement {
           </div>
         </div>
         <div className="hero-stage">
-          <Link
-            to="/produto/$slug"
-            params={{ slug: product.handle }}
-            className="hero-product"
-            aria-label={`${product.title}, cor ${color}`}
-          >
-            <div key={color} className="hero-swap">
-              <ProductVisual product={product} color={color} />
-            </div>
-          </Link>
-          <div className="hero-picker">
-            <span>
-              <b>{variants.length} cores.</b> Agora: {color}
-            </span>
-            <div className="hero-swatches" role="group" aria-label="Escolha a cor">
-              {variants.map((item, position) => (
-                <button
-                  type="button"
-                  key={item.id}
-                  className={`pcard-swatch ${colorClass(item.title)} ${position === index ? "active" : ""}`}
-                  aria-label={item.title}
-                  aria-pressed={position === index}
-                  onClick={() => {
-                    setTouched(true);
-                    setIndex(position);
-                  }}
-                />
-              ))}
-            </div>
-          </div>
+          <img
+            className="hero-photo"
+            src="/hero-treino.webp"
+            alt="Uma mulher e um homem treinando com kettlebell na academia"
+            width={1400}
+            height={933}
+            fetchPriority="high"
+          />
         </div>
       </div>
     </section>
