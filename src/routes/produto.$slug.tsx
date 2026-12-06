@@ -6,6 +6,7 @@ import { z } from "zod";
 import {
   ChevronRight,
   Minus,
+  Play,
   Plus,
   ShoppingBag,
   Loader2,
@@ -20,7 +21,12 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { featuredVariant, ProductVisual } from "@/components/product-visual";
+import {
+  featuredVariant,
+  lifestyleImageSrc,
+  productVideoSrc,
+  ProductVisual,
+} from "@/components/product-visual";
 import { ProductCard } from "@/components/product-card";
 import {
   colorClass,
@@ -91,6 +97,11 @@ function ProductDetail({ product }: { readonly product: Product }): ReactElement
   const { data: products } = useSuspenseQuery(productsQuery);
   const variants = product.variants.nodes;
   const [selectedId, setSelectedId] = useState(featuredVariant(product)?.id ?? "");
+  // Gallery view: the photo of the selected color, the lifestyle photo, or the
+  // product video. Picking a color always goes back to the color photo.
+  const [gallery, setGallery] = useState<"color" | "lifestyle" | "video">("color");
+  const lifestyle = lifestyleImageSrc(product.handle);
+  const video = productVideoSrc(product.handle);
   const offer = offerFromTags(product.tags);
   const variant = variants.find((item) => item.id === selectedId);
   const price = Number(variant?.price.amount ?? "0");
@@ -151,28 +162,62 @@ function ProductDetail({ product }: { readonly product: Product }): ReactElement
           <div className="detail-gallery">
             <div className="detail-image">
               {discount > 0 && <span className="pcard-off">-{discount}%</span>}
-              <div key={color} className="hero-swap">
-                <ProductVisual product={product} color={color} />
+              <div key={gallery === "color" ? `color-${color}` : gallery} className="hero-swap">
+                {gallery === "lifestyle" && lifestyle !== undefined ? (
+                  <img src={lifestyle} alt={`${product.title} em uso`} loading="lazy" />
+                ) : gallery === "video" && video !== undefined ? (
+                  <video src={video} muted autoPlay loop playsInline />
+                ) : (
+                  <ProductVisual product={product} color={color} />
+                )}
               </div>
             </div>
-            {variants.length > 1 && (
-              <div className="thumbnails">
-                {variants.map((item) => (
-                  <button
-                    type="button"
-                    key={item.id}
-                    className={`thumbnail ${item.id === selectedId ? "active" : ""}`}
-                    aria-label={`Ver ${item.title}`}
-                    aria-pressed={item.id === selectedId}
-                    onClick={() => {
-                      setSelectedId(item.id);
-                    }}
-                  >
-                    <ProductVisual product={product} color={item.title} />
-                  </button>
-                ))}
-              </div>
-            )}
+            <div className="thumbnails">
+              {variants.map((item) => (
+                <button
+                  type="button"
+                  key={item.id}
+                  className={`thumbnail ${gallery === "color" && item.id === selectedId ? "active" : ""}`}
+                  aria-label={`Ver ${item.title}`}
+                  aria-pressed={gallery === "color" && item.id === selectedId}
+                  onClick={() => {
+                    setSelectedId(item.id);
+                    setGallery("color");
+                  }}
+                >
+                  <ProductVisual product={product} color={item.title} />
+                </button>
+              ))}
+              {lifestyle !== undefined && (
+                <button
+                  type="button"
+                  className={`thumbnail ${gallery === "lifestyle" ? "active" : ""}`}
+                  aria-label={`Ver ${product.title} em uso`}
+                  aria-pressed={gallery === "lifestyle"}
+                  onClick={() => {
+                    setGallery("lifestyle");
+                  }}
+                >
+                  <img src={lifestyle} alt="" loading="lazy" />
+                </button>
+              )}
+              {video !== undefined && (
+                <button
+                  type="button"
+                  className={`thumbnail ${gallery === "video" ? "active" : ""}`}
+                  aria-label={`Ver vídeo de ${product.title}`}
+                  aria-pressed={gallery === "video"}
+                  onClick={() => {
+                    setGallery("video");
+                  }}
+                >
+                  <video src={video} muted playsInline preload="metadata" />
+                  <span className="thumbnail-play" aria-hidden="true">
+                    <Play size={18} />
+                  </span>
+                </button>
+              )}
+            </div>
           </div>
           <div className="detail-info">
             <p className="detail-type">{product.productType}</p>
@@ -199,6 +244,7 @@ function ProductDetail({ product }: { readonly product: Product }): ReactElement
                     aria-pressed={selectedId === item.id}
                     onClick={() => {
                       setSelectedId(item.id);
+                      setGallery("color");
                     }}
                   />
                 ))}
