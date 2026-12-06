@@ -48,6 +48,22 @@ function localPhotoSrc(handle: string, color: string): string | undefined {
   return `/produtos/${handle}-${colorSlug(color)}.webp`;
 }
 
+// Extra media in public/produtos for the product: a lifestyle photo and a short
+// video. Only the six products with generated media have them.
+export function lifestyleImageSrc(handle: string): string | undefined {
+  if (photoColor(handle) === undefined) {
+    return undefined;
+  }
+  return `/produtos/${handle}-lifestyle.webp`;
+}
+
+export function productVideoSrc(handle: string): string | undefined {
+  if (photoColor(handle) === undefined) {
+    return undefined;
+  }
+  return `/produtos/${handle}-video.mp4`;
+}
+
 export function ProductVisual({
   product,
   color,
