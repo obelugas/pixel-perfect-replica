@@ -1,9 +1,13 @@
+import { useState } from "react";
 import type { ReactElement } from "react";
+import { colors } from "@/data/products";
 import type { Product, Variant } from "@/data/products";
 import { ProductArt } from "./product-art";
 
-// Photos in public/produtos, by Shopify handle, with the one color each photo shows.
-// Other colors fall back to the drawn art, so a customer never sees the wrong color.
+// Photos in public/produtos, by Shopify handle. The base color of each product
+// lives at /produtos/<handle>.webp; every other color at
+// /produtos/<handle>-<color-slug>.webp, so a customer always sees the exact color
+// they picked. The map records the base color because featuredVariant needs it.
 const localPhotos = {
   "bone-aero-tactel-respiravel": "Preto",
   "bone-light-fresh": "Preto",
@@ -15,6 +19,33 @@ const localPhotos = {
 
 function photoColor(handle: string): string | undefined {
   return Object.entries(localPhotos).find(([key]) => key === handle)?.[1];
+}
+
+function colorSlug(color: string): string {
+  return color
+    .toLocaleLowerCase("pt-BR")
+    .normalize("NFD")
+    .replaceAll(/[̀-ͯ]/gu, "")
+    .replaceAll(/\s+/gu, "-");
+}
+
+// Local photo for the exact selected color, when one exists. Returns undefined
+// for handles or colors without a local photo.
+function localPhotoSrc(handle: string, color: string): string | undefined {
+  const baseColor = photoColor(handle);
+  if (baseColor === undefined) {
+    return undefined;
+  }
+  const knownColor = colors.some(
+    (item) => item.name.toLocaleLowerCase("pt-BR") === color.toLocaleLowerCase("pt-BR"),
+  );
+  if (!knownColor) {
+    return undefined;
+  }
+  if (baseColor.toLocaleLowerCase("pt-BR") === color.toLocaleLowerCase("pt-BR")) {
+    return `/produtos/${handle}.webp`;
+  }
+  return `/produtos/${handle}-${colorSlug(color)}.webp`;
 }
 
 export function ProductVisual({
@@ -30,14 +61,31 @@ export function ProductVisual({
         item.altText?.toLocaleLowerCase("pt-BR").includes(color.toLocaleLowerCase("pt-BR")) ===
         true,
     ) ?? product.images.nodes[0];
-  // Shopify photos first; then the product's own photo, only in the color it shows.
-  const src =
-    image?.url ??
-    (photoColor(product.handle)?.toLocaleLowerCase("pt-BR") === color.toLocaleLowerCase("pt-BR")
-      ? `/produtos/${product.handle}.webp`
-      : undefined);
+  const localSrc = localPhotoSrc(product.handle, color);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const useLocal = localSrc !== undefined && failedSrc !== localSrc;
+  // The product's own photo in the selected color first; Shopify photos next;
+  // drawn art last, so a customer never sees the wrong color. A local photo that
+  // fails to load (for example, before the files are uploaded) falls back the
+  // same way instead of showing a broken image.
+  const src = useLocal && localSrc !== undefined ? localSrc : image?.url;
   if (src !== undefined) {
-    return <img src={src} alt={`${product.title} — ${color}`} loading="lazy" />;
+    return (
+      <img
+        src={src}
+        alt={`${product.title} — ${color}`}
+        loading="lazy"
+        onError={
+          useLocal
+            ? () => {
+                if (localSrc !== undefined) {
+                  setFailedSrc(localSrc);
+                }
+              }
+            : undefined
+        }
+      />
+    );
   }
   return (
     <ProductArt kind={product.productType} color={color} title={`${product.title} — ${color}`} />
