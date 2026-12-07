@@ -93,14 +93,11 @@ function Hero({ product }: { readonly product: Product }): ReactElement {
     <section className="hero">
       <div className="container-store hero-inner">
         <div className="hero-copy">
-          <p className="hero-kicker">Feito para quem aparece todo dia</p>
+          <p className="hero-kicker">Constância vence intensidade</p>
           <h1>
-            Constância vence <span>intensidade.</span>
+            Feito para quem <span>aparece todo dia.</span>
           </h1>
-          <p className="hero-text">
-            Acessórios de treino leves, que secam rápido e aguentam a rotina. Nós cuidamos do
-            equipamento. Você só precisa aparecer.
-          </p>
+          <p className="hero-text">Nós cuidamos do equipamento. Você só precisa aparecer.</p>
           <div className="hero-actions">
             <Button variant="brand" size="brand" asChild>
               <Link to="/produto/$slug" params={{ slug: product.handle }}>
