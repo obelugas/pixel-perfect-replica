@@ -71,10 +71,14 @@ export function trainingImageSrc(handle: string): string | undefined {
   return `/produtos/${handle}-treino-homem.webp`;
 }
 
-// Per-color on-model photo for the cap: a model wearing it in the selected
-// color, at /produtos/<handle>-modelo-<color-slug>.webp.
+// Per-color on-model photo for the cap and the waist bags: a model wearing
+// it in the selected color, at /produtos/<handle>-modelo-<color-slug>.webp.
 export function modelImageSrc(handle: string, color: string): string | undefined {
-  if (handle !== "bone-aero-tactel-respiravel") {
+  if (
+    handle !== "bone-aero-tactel-respiravel" &&
+    handle !== "pochete-flex-treino" &&
+    handle !== "pochete-run-slim"
+  ) {
     return undefined;
   }
   const knownColor = colors.some(
