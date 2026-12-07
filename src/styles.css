@@ -75,6 +75,11 @@
   --product-blue: oklch(0.285 0.052 263);
   --product-wine: oklch(0.362 0.108 15);
   --product-lime: oklch(0.909 0.215 121);
+  --product-green: oklch(0.45 0.09 140);
+  --product-gray: oklch(0.6 0.01 260);
+  --product-pink: oklch(0.75 0.09 10);
+  --product-royal: oklch(0.45 0.12 265);
+  --product-orange: oklch(0.68 0.15 55);
   --mark: var(--lime);
 }
 @layer base {
@@ -1345,6 +1350,27 @@
   --product-color: var(--product-lime);
   --mark: var(--night);
 }
+.color-green {
+  background: var(--product-green);
+  --product-color: var(--product-green);
+}
+.color-gray {
+  background: var(--product-gray);
+  --product-color: var(--product-gray);
+}
+.color-pink {
+  background: var(--product-pink);
+  --product-color: var(--product-pink);
+  --mark: var(--night);
+}
+.color-royal {
+  background: var(--product-royal);
+  --product-color: var(--product-royal);
+}
+.color-orange {
+  background: var(--product-orange);
+  --product-color: var(--product-orange);
+}
 .product-art.color-black,
 .product-art.color-white,
 .product-art.color-graphite,
@@ -1353,8 +1379,66 @@
 .product-art.color-olive,
 .product-art.color-blue,
 .product-art.color-wine,
-.product-art.color-lime {
+.product-art.color-lime,
+.product-art.color-green,
+.product-art.color-gray,
+.product-art.color-pink,
+.product-art.color-royal,
+.product-art.color-orange {
   background: transparent;
+}
+
+/* ---------- Customer reviews ---------- */
+.reviews-section {
+  padding-top: 0;
+}
+.reviews-list {
+  display: grid;
+  gap: 16px;
+}
+.review-card {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  background: #fff;
+}
+.review-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.review-head b {
+  font-size: 16px;
+}
+.review-stars {
+  color: var(--lime-ink);
+  letter-spacing: 2px;
+  font-size: 15px;
+}
+.review-meta {
+  color: var(--muted-foreground);
+  font-size: 14px;
+  margin-top: 4px;
+}
+.review-text {
+  font-size: 15px;
+  line-height: 1.6;
+  margin-top: 10px;
+}
+.review-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.review-photo {
+  width: 84px;
+  height: 84px;
+  object-fit: cover;
+  border-radius: 10px;
+  display: block;
 }
 
 /* ---------- Cart & search ---------- */
