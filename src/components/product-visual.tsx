@@ -10,9 +10,7 @@ import { ProductArt } from "./product-art";
 // they picked. The map records the base color because featuredVariant needs it.
 const localPhotos = {
   "bone-aero-tactel-respiravel": "Preto",
-  "bone-light-fresh": "Preto",
-  "bone-trail-outdoor": "Branco",
-  "pochete-flex-treino": "Preto",
+  "pochete-flex-treino": "Verde",
   "pochete-run-slim": "Preto",
   "fone-k-pulse-tws-a-prova-d-agua": "Preto",
 } as const satisfies Readonly<Record<string, string>>;
@@ -62,16 +60,6 @@ export function productVideoSrc(handle: string): string | undefined {
     return undefined;
   }
   return `/produtos/${handle}-video.mp4`;
-}
-
-// Extra gym photo in the gallery, only for the products listed here.
-const gymPhotoHandles = new Set(["bone-trail-outdoor"]);
-
-export function gymImageSrc(handle: string): string | undefined {
-  if (gymPhotoHandles.has(handle)) {
-    return `/produtos/${handle}-academia.webp`;
-  }
-  return undefined;
 }
 
 export function ProductVisual({
