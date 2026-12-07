@@ -932,6 +932,9 @@
   height: 100%;
   object-fit: contain;
 }
+.detail-image .detail-cover {
+  object-fit: cover;
+}
 .thumbnails {
   display: flex;
   flex-wrap: wrap;
