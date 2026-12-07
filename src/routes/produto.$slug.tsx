@@ -24,6 +24,7 @@ import {
 import {
   featuredVariant,
   lifestyleImageSrc,
+  modelImageSrc,
   productVideoSrc,
   trainingImageSrc,
   ProductVisual,
@@ -99,9 +100,12 @@ function ProductDetail({ product }: { readonly product: Product }): ReactElement
   const { data: products } = useSuspenseQuery(productsQuery);
   const variants = product.variants.nodes;
   const [selectedId, setSelectedId] = useState(featuredVariant(product)?.id ?? "");
-  // Gallery view: the photo of the selected color, the lifestyle photos, or
-  // the product video. Picking a color always goes back to the color photo.
-  const [gallery, setGallery] = useState<"color" | "lifestyle" | "training" | "video">("color");
+  // Gallery view: the photo of the selected color, the model photo, the
+  // lifestyle photos, or the product video. Picking a color always goes back
+  // to the color photo.
+  const [gallery, setGallery] = useState<"color" | "model" | "lifestyle" | "training" | "video">(
+    "color",
+  );
   const [failedMedia, setFailedMedia] = useState<Array<string>>([]);
   const lifestyle = lifestyleImageSrc(product.handle);
   const training = trainingImageSrc(product.handle);
@@ -122,6 +126,10 @@ function ProductDetail({ product }: { readonly product: Product }): ReactElement
   const busy = useCartStore((state) => state.isLoading || state.isSyncing);
   const recent = useRecentlySeen(product.id);
   const color = variant?.title ?? "Preto";
+  const model = modelImageSrc(product.handle, color);
+  // A model photo that fails to load (for example, before the file is
+  // uploaded) hides instead of showing a broken image.
+  const showModel = model !== undefined && !failedMedia.includes(model);
   const discount = discountPercent(variant);
   const total = offerTotal(price, quantity, offer);
   const saving = Math.max(listPrice * quantity - total, 0);
@@ -179,7 +187,17 @@ function ProductDetail({ product }: { readonly product: Product }): ReactElement
             <div className="detail-image">
               {discount > 0 && <span className="pcard-off">-{discount}%</span>}
               <div key={gallery === "color" ? `color-${color}` : gallery} className="hero-swap">
-                {gallery === "lifestyle" && lifestyle !== undefined ? (
+                {gallery === "model" && showModel && model !== undefined ? (
+                  <img
+                    className="detail-cover"
+                    src={model}
+                    alt={`${product.title} em modelo`}
+                    loading="lazy"
+                    onError={() => {
+                      markFailed(model);
+                    }}
+                  />
+                ) : gallery === "lifestyle" && lifestyle !== undefined ? (
                   <img
                     className="detail-cover"
                     src={lifestyle}
@@ -219,6 +237,26 @@ function ProductDetail({ product }: { readonly product: Product }): ReactElement
                   <ProductVisual product={product} color={item.title} />
                 </button>
               ))}
+              {showModel && model !== undefined && (
+                <button
+                  type="button"
+                  className={`thumbnail ${gallery === "model" ? "active" : ""}`}
+                  aria-label={`Ver ${product.title} em modelo`}
+                  aria-pressed={gallery === "model"}
+                  onClick={() => {
+                    setGallery("model");
+                  }}
+                >
+                  <img
+                    src={model}
+                    alt=""
+                    loading="lazy"
+                    onError={() => {
+                      markFailed(model);
+                    }}
+                  />
+                </button>
+              )}
               {lifestyle !== undefined && (
                 <button
                   type="button"
