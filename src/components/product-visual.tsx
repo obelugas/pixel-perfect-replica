@@ -71,6 +71,21 @@ export function trainingImageSrc(handle: string): string | undefined {
   return `/produtos/${handle}-treino-homem.webp`;
 }
 
+// Per-color on-model photo for the cap: a model wearing it in the selected
+// color, at /produtos/<handle>-modelo-<color-slug>.webp.
+export function modelImageSrc(handle: string, color: string): string | undefined {
+  if (handle !== "bone-aero-tactel-respiravel") {
+    return undefined;
+  }
+  const knownColor = colors.some(
+    (item) => item.name.toLocaleLowerCase("pt-BR") === color.toLocaleLowerCase("pt-BR"),
+  );
+  if (!knownColor) {
+    return undefined;
+  }
+  return `/produtos/${handle}-modelo-${colorSlug(color)}.webp`;
+}
+
 export function ProductVisual({
   product,
   color,
