@@ -222,44 +222,51 @@
   color: var(--ice);
   overflow: hidden;
 }
+/* Full-bleed video behind the copy, centred like a campaign poster. */
 .hero-inner {
+  position: relative;
+  z-index: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  align-items: center;
-  gap: 48px;
-  padding-block: 56px 64px;
-  min-height: 560px;
+  place-items: center;
+  text-align: center;
+  min-height: min(82svh, 760px);
+  padding-block: 72px;
 }
 .hero-kicker {
-  color: var(--lime-glow);
-  font-weight: 600;
-  font-size: 13px;
+  color: var(--ice);
+  font-weight: 500;
+  font-size: clamp(15px, 1.6vw, 20px);
   text-transform: uppercase;
-  letter-spacing: 0.32em;
+  letter-spacing: 0.42em;
+  /* Letter-spacing adds space after the last letter too; this keeps the line centred. */
+  margin-right: -0.42em;
+  line-height: 1.6;
+  max-width: 34ch;
+  margin-inline: auto;
 }
 .hero h1 {
-  font-size: clamp(54px, 7.4vw, 108px);
-  font-weight: 900;
-  font-style: italic;
-  line-height: 0.9;
-  margin: 18px 0 24px;
-  letter-spacing: -0.01em;
+  font-size: clamp(52px, 8.6vw, 124px);
+  font-weight: 600;
+  font-style: normal;
+  line-height: 0.92;
+  margin: 18px auto 14px;
+  letter-spacing: 0.005em;
+  max-width: 12ch;
 }
-.hero h1 span {
-  color: var(--lime-glow);
-  display: block;
-}
-.hero-text {
-  color: oklch(0.82 0.012 55);
-  font-size: 17px;
-  line-height: 1.6;
-  max-width: 440px;
+.hero-brand {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(18px, 2vw, 26px);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ice);
 }
 .hero-actions {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 24px;
-  margin-top: 26px;
+  margin-top: 34px;
   flex-wrap: wrap;
 }
 .hero-link {
@@ -271,25 +278,21 @@
 .hero-copy {
   position: relative;
   z-index: 1;
+  text-shadow: 0 2px 24px rgb(0 0 0 / 0.35);
 }
-/* The clips fill the right half of the hero, edge to edge, and fade into the black on the left. */
 .hero-stage {
   position: absolute;
-  inset: 0 0 0 44%;
-  mask-image: linear-gradient(90deg, transparent 0%, #000 34%);
+  inset: 0;
   animation: hero-stage 1.2s ease 0.1s both;
 }
+/* Darkens the footage so white type reads on any frame. */
 .hero-stage::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--night) 35%, transparent) 0%,
-    transparent 18%,
-    transparent 78%,
-    color-mix(in srgb, var(--night) 45%, transparent) 100%
-  );
+  background:
+    radial-gradient(ellipse at center, rgb(0 0 0 / 0.25) 0%, rgb(0 0 0 / 0.6) 100%),
+    linear-gradient(180deg, rgb(0 0 0 / 0.35) 0%, rgb(0 0 0 / 0.15) 40%, rgb(0 0 0 / 0.65) 100%);
   pointer-events: none;
 }
 .hero-clips {
@@ -325,9 +328,6 @@
 }
 .hero-copy > :nth-child(4) {
   animation-delay: 0.3s;
-}
-.hero h1 span {
-  animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.18s both;
 }
 @keyframes rise {
   from {
@@ -1547,27 +1547,15 @@
     border-radius: 10px;
   }
   .hero-inner {
-    grid-template-columns: 1fr;
-    gap: 0;
-    padding-block: 0 40px;
-    min-height: 0;
+    min-height: calc(100svh - 150px);
+    padding-block: 56px;
   }
-  .hero-stage {
-    position: relative;
-    inset: auto;
-    order: -1;
-    margin-inline: calc(50% - 50vw);
-    aspect-ratio: 4 / 3.6;
-    mask-image: linear-gradient(180deg, #000 58%, transparent 100%);
-  }
-  .hero-copy {
-    margin-top: -56px;
+  .hero-kicker {
+    letter-spacing: 0.3em;
+    margin-right: -0.3em;
   }
   .hero h1 {
-    margin: 12px 0 18px;
-  }
-  .hero-text {
-    font-size: 16px;
+    margin: 14px auto 10px;
   }
   .section {
     padding-block: 48px;

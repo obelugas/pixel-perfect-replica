@@ -91,13 +91,14 @@ function HeroVideo(): ReactElement {
 function Hero({ product }: { readonly product: Product }): ReactElement {
   return (
     <section className="hero">
+      <div className="hero-stage">
+        <HeroVideo />
+      </div>
       <div className="container-store hero-inner">
         <div className="hero-copy">
-          <p className="hero-kicker">Constância vence intensidade</p>
-          <h1>
-            Feito para quem <span>aparece todo dia.</span>
-          </h1>
-          <p className="hero-text">Nós cuidamos do equipamento. Você só precisa aparecer.</p>
+          <p className="hero-kicker">Feito para quem aparece todo dia</p>
+          <h1>Constância vence intensidade</h1>
+          <p className="hero-brand">Kadência Fit</p>
           <div className="hero-actions">
             <Button variant="brand" size="brand" asChild>
               <Link to="/produto/$slug" params={{ slug: product.handle }}>
@@ -108,9 +109,6 @@ function Hero({ product }: { readonly product: Product }): ReactElement {
               Ver todas as ofertas
             </Link>
           </div>
-        </div>
-        <div className="hero-stage">
-          <HeroVideo />
         </div>
       </div>
     </section>
