@@ -243,8 +243,8 @@
   font-size: clamp(15px, 1.6vw, 20px);
   text-transform: uppercase;
   letter-spacing: 0.42em;
-  /* Letter-spacing adds space after the last letter too; this keeps the line centred. */
-  margin-right: -0.42em;
+  /* Letter-spacing leaves a gap after the last letter of each line; the same padding on the left keeps every line centred. */
+  padding-left: 0.42em;
   line-height: 1.6;
   max-width: 34ch;
   margin-inline: auto;
@@ -264,6 +264,7 @@
   font-size: clamp(18px, 2vw, 26px);
   text-transform: uppercase;
   letter-spacing: 0.08em;
+  padding-left: 0.08em;
   color: var(--ice);
 }
 .hero-actions {
@@ -1636,7 +1637,11 @@
   }
   .hero-kicker {
     letter-spacing: 0.3em;
-    margin-right: -0.3em;
+    padding-left: 0.3em;
+  }
+  .hero-actions {
+    flex-direction: column;
+    gap: 18px;
   }
   .hero h1 {
     margin: 14px auto 10px;
