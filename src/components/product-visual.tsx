@@ -64,6 +64,16 @@ export function productVideoSrc(handle: string): string | undefined {
   return `/produtos/${handle}-video.mp4`;
 }
 
+// Extra gym photo in the gallery, only for the products listed here.
+const gymPhotoHandles = new Set(["bone-trail-outdoor"]);
+
+export function gymImageSrc(handle: string): string | undefined {
+  if (gymPhotoHandles.has(handle)) {
+    return `/produtos/${handle}-academia.webp`;
+  }
+  return undefined;
+}
+
 export function ProductVisual({
   product,
   color,
