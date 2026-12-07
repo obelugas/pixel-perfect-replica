@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/accordion";
 import {
   featuredVariant,
+  gymImageSrc,
   lifestyleImageSrc,
   productVideoSrc,
   ProductVisual,
@@ -97,11 +98,17 @@ function ProductDetail({ product }: { readonly product: Product }): ReactElement
   const { data: products } = useSuspenseQuery(productsQuery);
   const variants = product.variants.nodes;
   const [selectedId, setSelectedId] = useState(featuredVariant(product)?.id ?? "");
-  // Gallery view: the photo of the selected color, the lifestyle photo, or the
-  // product video. Picking a color always goes back to the color photo.
-  const [gallery, setGallery] = useState<"color" | "lifestyle" | "video">("color");
+  // Gallery view: the photo of the selected color, the lifestyle photo, the gym
+  // photo, or the product video. Picking a color always goes back to the color
+  // photo.
+  const [gallery, setGallery] = useState<"color" | "lifestyle" | "gym" | "video">("color");
   const lifestyle = lifestyleImageSrc(product.handle);
+  const gym = gymImageSrc(product.handle);
   const video = productVideoSrc(product.handle);
+  // A gym photo that fails to load (for example, before the file is uploaded)
+  // hides its thumbnail instead of showing a broken image.
+  const [gymFailed, setGymFailed] = useState(false);
+  const showGym = gym !== undefined && !gymFailed;
   const offer = offerFromTags(product.tags);
   const variant = variants.find((item) => item.id === selectedId);
   const price = Number(variant?.price.amount ?? "0");
@@ -164,9 +171,24 @@ function ProductDetail({ product }: { readonly product: Product }): ReactElement
               {discount > 0 && <span className="pcard-off">-{discount}%</span>}
               <div key={gallery === "color" ? `color-${color}` : gallery} className="hero-swap">
                 {gallery === "lifestyle" && lifestyle !== undefined ? (
-                  <img src={lifestyle} alt={`${product.title} em uso`} loading="lazy" />
+                  <img
+                    className="detail-cover"
+                    src={lifestyle}
+                    alt={`${product.title} em uso`}
+                    loading="lazy"
+                  />
+                ) : gallery === "gym" && showGym ? (
+                  <img
+                    className="detail-cover"
+                    src={gym}
+                    alt={`${product.title} na academia`}
+                    loading="lazy"
+                    onError={() => {
+                      setGymFailed(true);
+                    }}
+                  />
                 ) : gallery === "video" && video !== undefined ? (
-                  <video src={video} muted autoPlay loop playsInline />
+                  <video className="detail-cover" src={video} muted autoPlay loop playsInline />
                 ) : (
                   <ProductVisual product={product} color={color} />
                 )}
@@ -199,6 +221,26 @@ function ProductDetail({ product }: { readonly product: Product }): ReactElement
                   }}
                 >
                   <img src={lifestyle} alt="" loading="lazy" />
+                </button>
+              )}
+              {showGym && (
+                <button
+                  type="button"
+                  className={`thumbnail ${gallery === "gym" ? "active" : ""}`}
+                  aria-label={`Ver ${product.title} na academia`}
+                  aria-pressed={gallery === "gym"}
+                  onClick={() => {
+                    setGallery("gym");
+                  }}
+                >
+                  <img
+                    src={gym}
+                    alt=""
+                    loading="lazy"
+                    onError={() => {
+                      setGymFailed(true);
+                    }}
+                  />
                 </button>
               )}
               {video !== undefined && (
