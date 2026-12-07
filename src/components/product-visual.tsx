@@ -62,6 +62,15 @@ export function productVideoSrc(handle: string): string | undefined {
   return `/produtos/${handle}-video.mp4`;
 }
 
+// Second lifestyle photo for the cap: a man training wearing it. Only the cap
+// has one, at /produtos/<handle>-treino-homem.webp.
+export function trainingImageSrc(handle: string): string | undefined {
+  if (handle !== "bone-aero-tactel-respiravel") {
+    return undefined;
+  }
+  return `/produtos/${handle}-treino-homem.webp`;
+}
+
 export function ProductVisual({
   product,
   color,
