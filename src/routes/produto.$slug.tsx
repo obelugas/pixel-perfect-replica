@@ -390,7 +390,7 @@ function ProductDetail({ product }: { readonly product: Product }): ReactElement
               <li>
                 <ShieldCheck />
                 <span>
-                  <b>Pagamento seguro</b> no checkout Shopify. Nós não guardamos dados do cartão.
+                  <b>Pagamento seguro</b>. Nós não guardamos dados do cartão.
                 </span>
               </li>
             </ul>
