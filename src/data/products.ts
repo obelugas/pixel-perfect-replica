@@ -31,7 +31,11 @@ export const colors = [
   { name: "Verde-oliva", className: "color-olive" },
   { name: "Azul-noite", className: "color-blue" },
   { name: "Vinho", className: "color-wine" },
-  { name: "Lima", className: "color-lime" },
+  { name: "Verde", className: "color-green" },
+  { name: "Cinza", className: "color-gray" },
+  { name: "Rosa", className: "color-pink" },
+  { name: "Azul", className: "color-royal" },
+  { name: "Laranja", className: "color-orange" },
 ];
 export function colorClass(name: string): string {
   return (
@@ -60,21 +64,23 @@ export function productSpecs(product: Readonly<Product>): ReadonlyArray<string> 
   }
   if (product.title.includes("Run Slim")) {
     return [
-      "Neoprene com elastano",
-      "1 bolso principal + 1 interno",
-      "Alça ajustável de 70 a 120 cm",
+      "Neoprene resistente a líquidos e suor",
+      "3 compartimentos · 2 bolsos laterais",
+      "Cinta elástica ajustável até 120 cm",
     ];
   }
   if (product.title.includes("Flex")) {
-    return ["Nylon ripstop", "2 bolsos com zíper", "Alça com fecho rápido"];
+    return [
+      "Neoprene resistente a líquidos e suor",
+      "3 compartimentos · 2 bolsos laterais",
+      "Cinta elástica ajustável até 120 cm",
+    ];
   }
-  if (product.title.includes("Light")) {
-    return ["Poliéster perfurado", "Velcro traseiro", "Peso: 58 g"];
-  }
-  if (product.title.includes("Trail")) {
-    return ["Tactel com proteção UV", "Cordão com trava", "Trilha, ciclismo e praia"];
-  }
-  return ["Bluetooth 5.3", "Resistente a suor e respingos", "5 h por carga · 20 h com o estojo"];
+  return [
+    "Bluetooth 5.3",
+    "Microfone embutido · cancelamento de ruído",
+    "Resistente a suor e umidade",
+  ];
 }
 export const collections = [
   {
