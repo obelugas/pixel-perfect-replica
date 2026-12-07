@@ -25,6 +25,7 @@ import {
   featuredVariant,
   lifestyleImageSrc,
   productVideoSrc,
+  trainingImageSrc,
   ProductVisual,
 } from "@/components/product-visual";
 import { ProductReviews } from "@/components/product-reviews";
@@ -98,10 +99,15 @@ function ProductDetail({ product }: { readonly product: Product }): ReactElement
   const { data: products } = useSuspenseQuery(productsQuery);
   const variants = product.variants.nodes;
   const [selectedId, setSelectedId] = useState(featuredVariant(product)?.id ?? "");
-  // Gallery view: the photo of the selected color, the lifestyle photo, or the
-  // product video. Picking a color always goes back to the color photo.
-  const [gallery, setGallery] = useState<"color" | "lifestyle" | "video">("color");
+  // Gallery view: the photo of the selected color, the lifestyle photos, or
+  // the product video. Picking a color always goes back to the color photo.
+  const [gallery, setGallery] = useState<"color" | "lifestyle" | "training" | "video">("color");
+  const [failedMedia, setFailedMedia] = useState<Array<string>>([]);
   const lifestyle = lifestyleImageSrc(product.handle);
+  const training = trainingImageSrc(product.handle);
+  // A training photo that fails to load (for example, before the file is
+  // uploaded) hides instead of showing a broken image.
+  const showTraining = training !== undefined && !failedMedia.includes(training);
   const video = productVideoSrc(product.handle);
   const offer = offerFromTags(product.tags);
   const variant = variants.find((item) => item.id === selectedId);
@@ -121,6 +127,12 @@ function ProductDetail({ product }: { readonly product: Product }): ReactElement
   const saving = Math.max(listPrice * quantity - total, 0);
   const available = variant?.availableForSale === true;
   const back = homeCollection(product);
+  // The small type label above the title duplicates the title when the title
+  // already starts with the type ("Boné" above "Boné Kadencia ..."), so hide
+  // it in that case instead of stacking the same word twice.
+  const showType = !product.title
+    .toLocaleLowerCase("pt-BR")
+    .startsWith(product.productType.toLocaleLowerCase("pt-BR"));
   const headline = offerHeadline(offer);
   useEffect(() => {
     setDelivery(deliveryWindow(new Date()));
@@ -142,6 +154,9 @@ function ProductDetail({ product }: { readonly product: Product }): ReactElement
     if (variant !== undefined) {
       void addItem(product, variant, quantity);
     }
+  }
+  function markFailed(src: string): void {
+    setFailedMedia((previous) => (previous.includes(src) ? previous : [...previous, src]));
   }
   const seen = recent.flatMap((id) => products.filter((item) => item.id === id)).slice(0, 4);
   const related =
@@ -170,6 +185,16 @@ function ProductDetail({ product }: { readonly product: Product }): ReactElement
                     src={lifestyle}
                     alt={`${product.title} em uso`}
                     loading="lazy"
+                  />
+                ) : gallery === "training" && showTraining && training !== undefined ? (
+                  <img
+                    className="detail-cover"
+                    src={training}
+                    alt={`${product.title} em treino`}
+                    loading="lazy"
+                    onError={() => {
+                      markFailed(training);
+                    }}
                   />
                 ) : gallery === "video" && video !== undefined ? (
                   <video className="detail-cover" src={video} muted autoPlay loop playsInline />
@@ -207,6 +232,26 @@ function ProductDetail({ product }: { readonly product: Product }): ReactElement
                   <img src={lifestyle} alt="" loading="lazy" />
                 </button>
               )}
+              {showTraining && training !== undefined && (
+                <button
+                  type="button"
+                  className={`thumbnail ${gallery === "training" ? "active" : ""}`}
+                  aria-label={`Ver ${product.title} em treino`}
+                  aria-pressed={gallery === "training"}
+                  onClick={() => {
+                    setGallery("training");
+                  }}
+                >
+                  <img
+                    src={training}
+                    alt=""
+                    loading="lazy"
+                    onError={() => {
+                      markFailed(training);
+                    }}
+                  />
+                </button>
+              )}
               {video !== undefined && (
                 <button
                   type="button"
@@ -226,7 +271,7 @@ function ProductDetail({ product }: { readonly product: Product }): ReactElement
             </div>
           </div>
           <div className="detail-info">
-            <p className="detail-type">{product.productType}</p>
+            {showType && <p className="detail-type">{product.productType}</p>}
             <h1 className="detail-title">{product.title}</h1>
             <div className="detail-price">
               <strong>{money(price)}</strong>
