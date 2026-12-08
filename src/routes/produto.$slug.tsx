@@ -37,6 +37,7 @@ import {
   faqs,
   homeCollection,
   money,
+  productBenefits,
   productSpecs,
 } from "@/data/products";
 import type { Product } from "@/data/products";
@@ -113,6 +114,7 @@ function ProductDetail({ product }: { readonly product: Product }): ReactElement
   // uploaded) hides instead of showing a broken image.
   const showTraining = training !== undefined && !failedMedia.includes(training);
   const video = productVideoSrc(product.handle);
+  const benefits = productBenefits(product);
   const offer = offerFromTags(product.tags);
   const variant = variants.find((item) => item.id === selectedId);
   const price = Number(variant?.price.amount ?? "0");
@@ -437,6 +439,14 @@ function ProductDetail({ product }: { readonly product: Product }): ReactElement
                 <AccordionTrigger>Sobre o produto</AccordionTrigger>
                 <AccordionContent className="product-description">
                   <p>{product.description}</p>
+                  {benefits.length > 0 &&
+                    benefits.map((benefit) => (
+                      <div key={benefit.heading} className="product-benefit">
+                        <h3>{benefit.heading}</h3>
+                        <p>{benefit.text}</p>
+                        <img src={benefit.image} alt={benefit.alt} loading="lazy" />
+                      </div>
+                    ))}
                   <ul>
                     {productSpecs(product).map((spec) => (
                       <li key={spec}>{spec}</li>
