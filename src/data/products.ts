@@ -77,7 +77,7 @@ export function productSpecs(product: Readonly<Product>): ReadonlyArray<string> 
     ];
   }
   return [
-    "Bluetooth 5.3",
+    "Bluetooth 5.0",
     "Microfone embutido · cancelamento de ruído",
     "Resistente a suor e umidade",
   ];
