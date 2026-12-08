@@ -82,6 +82,37 @@ export function productSpecs(product: Readonly<Product>): ReadonlyArray<string> 
     "Resistente a suor e umidade",
   ];
 }
+export interface ProductBenefit {
+  heading: string;
+  text: string;
+  image: string;
+  alt: string;
+}
+export function productBenefits(product: Readonly<Product>): ReadonlyArray<ProductBenefit> {
+  if (product.title.includes("Aero")) {
+    return [
+      {
+        heading: "Chega de suor escorrendo: foco total no treino, sem incômodo",
+        text: "Feito com tecido ultra respirável, o Aero Tactel evapora a umidade na hora e impede que o suor atrapalhe sua visão. Frescor constante e cabeça seca, mesmo nos treinos de alta intensidade.",
+        image: "/produtos/bone-aero-tactel-respiravel-treino-homem.webp",
+        alt: "Homem treinando com o Boné Aero Tactel preto",
+      },
+      {
+        heading: "Ventilação que respira junto: sem abafamento no treino",
+        text: "Os painéis perfurados deixam o ar circular e evitam aquele abafamento que incomoda no treino. Cabeça fresca, sem umidade acumulada.",
+        image: "/produtos/bone-aero-tactel-respiravel-modelo-areia.webp",
+        alt: "Modelo usando o Boné Aero Tactel areia ao ar livre",
+      },
+      {
+        heading: "Visual sempre impecável: secagem rápida, aparência de novo por mais tempo",
+        text: "O tactel de secagem rápida não segura suor, então o boné mantém a aparência de novo por muito mais tempo. Durabilidade e estilo pro dia a dia e pro treino.",
+        image: "/produtos/bone-aero-tactel-respiravel-modelo-vinho.webp",
+        alt: "Modelo usando o Boné Aero Tactel vinho na rua",
+      },
+    ];
+  }
+  return [];
+}
 export const collections = [
   {
     slug: "acessorios",
