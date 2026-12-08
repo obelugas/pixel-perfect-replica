@@ -1214,6 +1214,24 @@
   list-style: disc;
   margin-top: 10px;
 }
+.product-benefit {
+  margin-top: 20px;
+}
+.product-benefit h3 {
+  color: var(--foreground);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.7;
+}
+.product-benefit p {
+  margin-top: 4px;
+}
+.product-benefit img {
+  display: block;
+  width: 100%;
+  border-radius: 20px;
+  margin-top: 12px;
+}
 .buy-bar {
   position: fixed;
   left: 0;
