@@ -1667,6 +1667,11 @@
   .mobile-menu-button {
     display: none;
   }
+  /* The whole site reads too big on desktop, like the browser was zoomed in:
+     render it at 75%, the same as setting the browser zoom to 75%. */
+  body {
+    zoom: 0.75;
+  }
 }
 @media (max-width: 1100px) {
   .deals {
