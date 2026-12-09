@@ -50,6 +50,7 @@ import {
 } from "@/lib/offers";
 import { deliveryWindow } from "@/lib/delivery";
 import { productsQuery } from "@/lib/shopify";
+import { shopifyNumericId, trackMetaEvent } from "@/lib/meta-pixel";
 import { useCartStore } from "@/stores/cart";
 export const Route = createFileRoute("/produto/$slug")({
   loader: async ({ context, params }) => {
@@ -147,6 +148,23 @@ function ProductDetail({ product }: { readonly product: Product }): ReactElement
   useEffect(() => {
     setDelivery(deliveryWindow(new Date()));
   }, []);
+  // The product object is replaced when Shopify data refreshes, so the last
+  // reported id keeps ViewContent to one event per product viewed.
+  const viewedRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (viewedRef.current === product.id) {
+      return;
+    }
+    viewedRef.current = product.id;
+    const first = product.variants.nodes[0];
+    trackMetaEvent("ViewContent", {
+      content_ids: [shopifyNumericId(product.id)],
+      content_name: product.title,
+      content_type: "product_group",
+      value: Number(first?.price.amount ?? "0"),
+      currency: first?.price.currencyCode ?? "BRL",
+    });
+  }, [product]);
   useEffect(() => {
     const target = buyRef.current;
     if (target === null) {

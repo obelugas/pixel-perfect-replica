@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -15,6 +16,7 @@ import { useCartSync } from "@/hooks/useCartSync";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { metaPixelSnippet, trackMetaEvent } from "../lib/meta-pixel";
 
 function NotFoundComponent() {
   return (
@@ -110,6 +112,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", href: "/icon-512.png", type: "image/png", sizes: "512x512" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
     ],
+    scripts: [{ children: metaPixelSnippet }],
   }),
   shellComponent: RootShell,
   component: RootComponent,
@@ -134,6 +137,11 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   useCartSync();
   const { queryClient } = Route.useRouteContext();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  // The site navigates without reloading, so each new page is reported to Meta here.
+  useEffect(() => {
+    trackMetaEvent("PageView");
+  }, [pathname]);
 
   return (
     <QueryClientProvider client={queryClient}>

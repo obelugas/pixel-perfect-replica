@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/sheet";
 import { money } from "@/data/products";
 import { offerFromTags } from "@/lib/offers";
+import { shopifyNumericId, trackMetaEvent } from "@/lib/meta-pixel";
 import { cartItemTotal, cartListTotal, useCartStore } from "@/stores/cart";
 import type { CartItem } from "@/stores/cart";
 import { ProductVisual } from "./product-visual";
@@ -60,6 +61,13 @@ export function CartDrawer(): ReactElement {
       return;
     }
     if (checkoutUrl !== null) {
+      trackMetaEvent("InitiateCheckout", {
+        content_ids: items.map((item) => shopifyNumericId(item.variantId)),
+        content_type: "product",
+        value: subtotal,
+        currency: "BRL",
+        num_items: units,
+      });
       window.open(checkoutUrl, "_blank", "noopener,noreferrer");
     }
   }

@@ -12,6 +12,7 @@ import {
 import type { ShopifyCart } from "@/lib/shopify";
 import { clampQuantity, offerFromTags, offerTotal } from "@/lib/offers";
 import type { Product, Variant } from "@/data/products";
+import { shopifyNumericId, trackMetaEvent } from "@/lib/meta-pixel";
 
 export interface CartItem {
   readonly product: Product;
@@ -128,6 +129,14 @@ export const useCartStore = create<CartStore>()(
           }
           const nextItems = existing === undefined ? [...items, item] : items;
           set({ ...mergeCart(cart, nextItems), open: true });
+          trackMetaEvent("AddToCart", {
+            content_ids: [shopifyNumericId(variant.id)],
+            content_name: product.title,
+            content_type: "product",
+            value: item.price * item.quantity,
+            currency: variant.price.currencyCode,
+            num_items: item.quantity,
+          });
         } catch (error) {
           reportCartError(
             error instanceof Error ? error : new Error("Não foi possível adicionar o produto."),
