@@ -291,7 +291,7 @@
   inset: 0;
   animation: hero-stage 1.2s ease 0.1s both;
 }
-/* Darkens the footage so white type reads on any frame. */
+/* Darkens the image so white type reads on it. */
 .hero-stage::after {
   content: "";
   position: absolute;
@@ -305,7 +305,7 @@
   position: absolute;
   inset: 0;
 }
-.hero-video {
+.hero-image {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -315,7 +315,7 @@
   opacity: 0;
   transition: opacity 0.6s ease;
 }
-.hero-video.active {
+.hero-image.active {
   opacity: 1;
 }
 @keyframes hero-stage {
