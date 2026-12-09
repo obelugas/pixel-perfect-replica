@@ -35,15 +35,15 @@ export const Route = createFileRoute("/")({
 const heroImages = [
   {
     src: "/hero-treino-capa.webp",
-    alt: "Uma mulher e um homem treinando com kettlebell na academia",
+    alt: "Um homem correndo no parque usando o Boné Aero Tactel preto",
   },
   {
     src: "/hero-treino-2.webp",
-    alt: "Uma mulher e um homem treinando com halteres na academia",
+    alt: "Uma mulher treinando com kettlebell ao ar livre usando o Boné Aero Tactel preto e o fone K-Pulse",
   },
   {
     src: "/hero-treino-3.webp",
-    alt: "Uma mulher e um homem fazendo agachamento com barra na academia",
+    alt: "Uma mulher fazendo leg press na academia usando o Boné Aero Tactel preto",
   },
 ] as const;
 
