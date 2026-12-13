@@ -13,6 +13,7 @@ const localPhotos = {
   "pochete-flex-treino": "Verde",
   "pochete-run-slim": "Preto",
   "fone-k-pulse-tws-a-prova-d-agua": "Preto",
+  "grip-kadencia-octo-pro": "Preto",
 } as const satisfies Readonly<Record<string, string>>;
 
 function photoColor(handle: string): string | undefined {
