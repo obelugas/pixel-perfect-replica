@@ -76,6 +76,13 @@ export function productSpecs(product: Readonly<Product>): ReadonlyArray<string> 
       "Cinta elástica ajustável até 120 cm",
     ];
   }
+  if (product.title.includes("Octo")) {
+    return [
+      "Borracha resistente com ventosas MaxGrip Tech",
+      "Par direito e esquerdo · tamanho único",
+      "Puxadas, remadas, barra fixa e halteres",
+    ];
+  }
   return [
     "Bluetooth 5.0",
     "Microfone embutido · cancelamento de ruído",
