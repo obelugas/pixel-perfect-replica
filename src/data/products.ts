@@ -118,6 +118,28 @@ export function productBenefits(product: Readonly<Product>): ReadonlyArray<Produ
       },
     ];
   }
+  if (product.title.includes("Octo")) {
+    return [
+      {
+        heading: "Chega de calo e de mão ardendo no meio da série",
+        text: "O calo racha, arde e faz você soltar a barra antes do músculo cansar. O grip protege justamente a região de contato com a barra, então você termina a série sem a mão destruída.",
+        image: "/produtos/grip-kadencia-octo-pro-lifestyle.webp",
+        alt: "Mãos usando o Grip Kadencia Octo na barra",
+      },
+      {
+        heading: "Pegada firme até a última repetição",
+        text: "As ventosas MaxGrip Tech grudam no equipamento e as ondulações posicionam os dedos no lugar certo. Nada de barra escorregando na mão suada no meio do exercício.",
+        image: "/produtos/grip-kadencia-octo-pro.webp",
+        alt: "Grip Kadencia Octo preto",
+      },
+      {
+        heading: "Um grip para o treino inteiro",
+        text: "Puxada alta, remada, barra fixa, halteres. Um par só resolve a pegada de todo o treino de costas e braço, sem trocar de acessório entre os exercícios.",
+        image: "/produtos/grip-kadencia-octo-pro-treino.webp",
+        alt: "Homem fazendo puxada alta com o Grip Kadencia Octo",
+      },
+    ];
+  }
   return [];
 }
 export const collections = [
