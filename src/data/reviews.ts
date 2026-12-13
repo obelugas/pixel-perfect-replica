@@ -1,5 +1,7 @@
 // Customer reviews collected from the real Shopee listings (2026-12-07).
 // Texts are verbatim from the research file; nothing was invented or edited.
+// The grip reviews below came from the Fiber official site instead (2026-12-13),
+// because the Shopee listing was not reachable; texts are verbatim as well.
 // Photos live at /reviews/<product-slug>/<file>.webp once uploaded.
 export interface ProductReview {
   reviewer: string;
@@ -119,6 +121,34 @@ export const reviewsByHandle = {
         "/reviews/fone-k-pulse-tws-a-prova-d-agua/rodrigo51joao-1.webp",
         "/reviews/fone-k-pulse-tws-a-prova-d-agua/rodrigo51joao-2.webp",
       ],
+    },
+  ],
+  "grip-kadencia-octo-pro": [
+    {
+      reviewer: "Gregorio B.",
+      stars: 5,
+      date: "2026-11-26",
+      variant: "Preto",
+      text: "Muito bom o material, realmente melhora a performance, confortável e diferenciado",
+      photos: ["/reviews/grip-kadencia-octo-pro/gregorio-b-1.webp"],
+    },
+    {
+      reviewer: "ARILSON M.",
+      stars: 5,
+      date: "2026-10-14",
+      variant: "Preto",
+      text: "Tamanho ideal, encaixe perfeito nas mãos, excelente grip.",
+      photos: [
+        "/reviews/grip-kadencia-octo-pro/arilson-m-1.webp",
+        "/reviews/grip-kadencia-octo-pro/arilson-m-2.webp",
+      ],
+    },
+    {
+      reviewer: "LIVIA G.",
+      stars: 5,
+      date: "2026-10-11",
+      text: "O produto foi entregue dentro do prazo e com uma caixa para transporte. O produto tem bom ajuste e funcionou conforme esperado.",
+      photos: ["/reviews/grip-kadencia-octo-pro/livia-g-1.webp"],
     },
   ],
   "pochete-run-slim": [
