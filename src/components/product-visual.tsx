@@ -63,13 +63,16 @@ export function productVideoSrc(handle: string): string | undefined {
   return `/produtos/${handle}-video.mp4`;
 }
 
-// Second lifestyle photo for the cap: a man training wearing it. Only the cap
-// has one, at /produtos/<handle>-treino-homem.webp.
+// Training photo: a man training wearing the cap, or a woman doing a lat
+// pulldown with the grip. Only the cap and the grip have one.
 export function trainingImageSrc(handle: string): string | undefined {
-  if (handle !== "bone-aero-tactel-respiravel") {
-    return undefined;
+  if (handle === "bone-aero-tactel-respiravel") {
+    return `/produtos/${handle}-treino-homem.webp`;
   }
-  return `/produtos/${handle}-treino-homem.webp`;
+  if (handle === "grip-kadencia-octo-pro") {
+    return `/produtos/${handle}-treino-mulher.webp`;
+  }
+  return undefined;
 }
 
 // Per-color on-model photo for the cap and the waist bags: a model wearing
