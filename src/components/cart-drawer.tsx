@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import type { ReactElement } from "react";
 import { ShoppingBag, Minus, Plus, ArrowRight, Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -13,12 +13,14 @@ import {
 import { money } from "@/data/products";
 import { offerFromTags } from "@/lib/offers";
 import { shopifyNumericId, trackMetaEvent } from "@/lib/meta-pixel";
+import { createYampiCheckout } from "@/lib/yampi";
 import { cartItemTotal, cartListTotal, useCartStore } from "@/stores/cart";
 import type { CartItem } from "@/stores/cart";
 import { ProductVisual } from "./product-visual";
 export function CartDrawer(): ReactElement {
   const {
     items,
+    cartId,
     open,
     setOpen,
     isLoading,
@@ -29,6 +31,17 @@ export function CartDrawer(): ReactElement {
     checkoutUrl,
     shopifySubtotal,
   } = useCartStore();
+  const [redirecting, setRedirecting] = useState(false);
+  // Coming back from the checkout can restore this page as it was left.
+  useEffect(() => {
+    function onPageShow(): void {
+      setRedirecting(false);
+    }
+    window.addEventListener("pageshow", onPageShow);
+    return () => {
+      window.removeEventListener("pageshow", onPageShow);
+    };
+  }, []);
   useEffect(() => {
     if (open) {
       void syncCart();
@@ -52,15 +65,19 @@ export function CartDrawer(): ReactElement {
     }
     return null;
   }
-  const promotionPending = Math.abs(subtotal - shopifySubtotal) > 0.02;
-  const busy = isLoading || isSyncing;
+  const fullPrice = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  // Yampi gets the full price of each item, so quantity offers stay blocked
+  // until the same discount is confirmed there.
+  const promotionPending =
+    Math.abs(subtotal - shopifySubtotal) > 0.02 || fullPrice - subtotal > 0.02;
+  const busy = isLoading || isSyncing || redirecting;
   const units = items.reduce((sum, item) => sum + item.quantity, 0);
-  function checkout(): void {
+  async function checkout(): Promise<void> {
     if (promotionPending) {
       toast.error("As ofertas precisam ser ativadas no Shopify antes de finalizar esta compra.");
       return;
     }
-    if (checkoutUrl !== null) {
+    if (checkoutUrl !== null && cartId !== null) {
       trackMetaEvent("InitiateCheckout", {
         content_ids: items.map((item) => shopifyNumericId(item.variantId)),
         content_type: "product",
@@ -68,7 +85,13 @@ export function CartDrawer(): ReactElement {
         currency: "BRL",
         num_items: units,
       });
-      window.open(checkoutUrl, "_blank", "noopener,noreferrer");
+      setRedirecting(true);
+      try {
+        window.location.assign(await createYampiCheckout(cartId, items));
+      } catch {
+        // Yampi unavailable: the Shopify checkout still takes the order.
+        window.location.assign(checkoutUrl);
+      }
     }
   }
   return (
@@ -189,7 +212,9 @@ export function CartDrawer(): ReactElement {
               size="brand"
               className="w-full"
               disabled={busy || checkoutUrl === null}
-              onClick={checkout}
+              onClick={() => {
+                void checkout();
+              }}
             >
               {busy ? (
                 <Loader2 className="animate-spin" />
