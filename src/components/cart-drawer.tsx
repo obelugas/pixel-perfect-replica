@@ -78,18 +78,19 @@ export function CartDrawer(): ReactElement {
       return;
     }
     if (checkoutUrl !== null && cartId !== null) {
-      trackMetaEvent("InitiateCheckout", {
-        content_ids: items.map((item) => shopifyNumericId(item.variantId)),
-        content_type: "product",
-        value: subtotal,
-        currency: "BRL",
-        num_items: units,
-      });
       setRedirecting(true);
       try {
         window.location.assign(await createYampiCheckout(cartId, items));
       } catch {
         // Yampi unavailable: the Shopify checkout still takes the order.
+        // Yampi's own pixel sends InitiateCheckout, so it is sent here only now.
+        trackMetaEvent("InitiateCheckout", {
+          content_ids: items.map((item) => shopifyNumericId(item.variantId)),
+          content_type: "product",
+          value: subtotal,
+          currency: "BRL",
+          num_items: units,
+        });
         window.location.assign(checkoutUrl);
       }
     }
