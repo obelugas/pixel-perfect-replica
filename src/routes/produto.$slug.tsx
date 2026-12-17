@@ -462,7 +462,9 @@ function ProductDetail({ product }: { readonly product: Product }): ReactElement
                       <div key={benefit.heading} className="product-benefit">
                         <h3>{benefit.heading}</h3>
                         <p>{benefit.text}</p>
-                        <img src={benefit.image} alt={benefit.alt} loading="lazy" />
+                        {benefit.image !== undefined && benefit.alt !== undefined && (
+                          <img src={benefit.image} alt={benefit.alt} loading="lazy" />
+                        )}
                       </div>
                     ))}
                   <ul>

@@ -92,8 +92,8 @@ export function productSpecs(product: Readonly<Product>): ReadonlyArray<string> 
 export interface ProductBenefit {
   heading: string;
   text: string;
-  image: string;
-  alt: string;
+  image?: string;
+  alt?: string;
 }
 export function productBenefits(product: Readonly<Product>): ReadonlyArray<ProductBenefit> {
   if (product.title.includes("Aero")) {
@@ -113,8 +113,6 @@ export function productBenefits(product: Readonly<Product>): ReadonlyArray<Produ
       {
         heading: "Visual sempre impecável: secagem rápida, aparência de novo por mais tempo",
         text: "O tactel de secagem rápida não segura suor, então o boné mantém a aparência de novo por muito mais tempo. Durabilidade e estilo pro dia a dia e pro treino.",
-        image: "/produtos/bone-aero-tactel-respiravel-modelo-vinho.webp",
-        alt: "Modelo usando o Boné Aero Tactel vinho na rua",
       },
     ];
   }
