@@ -1,10 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactElement } from "react";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ProductVisual } from "@/components/product-visual";
 import { ProductShelf, TrustBand } from "@/components/product-card";
 import { productsIn } from "@/data/products";
 import type { Product } from "@/data/products";
@@ -32,64 +31,75 @@ export const Route = createFileRoute("/")({
   }),
   component: Index,
 });
-const heroImages = [
-  {
-    src: "/hero-treino-capa.webp",
-    alt: "Um homem correndo no parque usando o Boné Aero Tactel preto",
-  },
-  {
-    src: "/hero-treino-2.webp",
-    alt: "Uma mulher treinando com kettlebell ao ar livre usando o Boné Aero Tactel preto e o fone K-Pulse",
-  },
-  {
-    src: "/hero-treino-3.webp",
-    alt: "Uma mulher fazendo leg press na academia usando o Boné Aero Tactel preto",
-  },
-] as const;
+const heroClips = ["/hero-treino-1.mp4", "/hero-treino-2.mp4", "/hero-treino-3.mp4"] as const;
+// Seconds before a clip ends when the next one starts, so they cross-fade.
+const clipOverlap = 0.6;
 
-// Three still photos stacked and cross-faded in turn, forever; reduced-motion
-// visitors keep the first photo.
-function HeroImages(): ReactElement {
+// Three muted clips stacked and played in turn, forever. React does not render the
+// muted attribute on the server, so it is set on mount before play(); reduced-motion
+// visitors keep the still cover of the first clip.
+function HeroVideo(): ReactElement {
+  const refs = useRef<Array<HTMLVideoElement | null>>([]);
   const [active, setActive] = useState(0);
   const [still, setStill] = useState(false);
   useEffect(() => {
+    for (const video of refs.current) {
+      if (video !== null) {
+        video.muted = true;
+      }
+    }
     setStill(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   }, []);
   useEffect(() => {
-    const timer = window.setInterval(() => {
-      if (!still) {
-        setActive((current) => (current + 1) % heroImages.length);
-      }
-    }, 5000);
-    return () => {
-      window.clearInterval(timer);
-    };
-  }, [still]);
+    const video = refs.current[active];
+    if (still || video === null || video === undefined) {
+      return;
+    }
+    video.currentTime = 0;
+    video.play().catch(() => {
+      // Autoplay blocked: the cover image stays in place.
+    });
+  }, [active, still]);
   return (
     <div className="hero-clips">
-      {heroImages.map((image, position) => (
-        <img
-          key={image.src}
-          className={`hero-image ${position === active ? "active" : ""}`}
-          src={image.src}
-          alt={position === active ? image.alt : ""}
+      {heroClips.map((src, position) => (
+        <video
+          key={src}
+          ref={(element) => {
+            refs.current[position] = element;
+          }}
+          className={`hero-video ${position === active ? "active" : ""}`}
+          src={src}
+          poster={position === 0 ? "/hero-treino-capa.webp" : undefined}
+          muted
+          playsInline
+          preload="auto"
           aria-hidden={position !== active}
+          onTimeUpdate={(event) => {
+            const video = event.currentTarget;
+            if (position === active && video.duration - video.currentTime < clipOverlap) {
+              setActive((position + 1) % heroClips.length);
+            }
+          }}
         />
       ))}
+      <span className="sr-only">Uma mulher e um homem treinando com kettlebell na academia</span>
     </div>
   );
 }
 function Hero({ product }: { readonly product: Product }): ReactElement {
   return (
     <section className="hero">
-      <div className="hero-stage">
-        <HeroImages />
-      </div>
       <div className="container-store hero-inner">
         <div className="hero-copy">
           <p className="hero-kicker">Feito para quem aparece todo dia</p>
-          <h1>Constância vence intensidade</h1>
-          <p className="hero-brand">Kadência Fit</p>
+          <h1>
+            Constância vence <span>intensidade.</span>
+          </h1>
+          <p className="hero-text">
+            Acessórios de treino leves, que secam rápido e aguentam a rotina. Nós cuidamos do
+            equipamento. Você só precisa aparecer.
+          </p>
           <div className="hero-actions">
             <Button variant="brand" size="brand" asChild>
               <Link to="/produto/$slug" params={{ slug: product.handle }}>
@@ -100,6 +110,9 @@ function Hero({ product }: { readonly product: Product }): ReactElement {
               Ver todas as ofertas
             </Link>
           </div>
+        </div>
+        <div className="hero-stage">
+          <HeroVideo />
         </div>
       </div>
     </section>
@@ -126,96 +139,6 @@ function Ticker(): ReactElement {
         ))}
       </div>
     </div>
-  );
-}
-interface DealCopy {
-  readonly big: string;
-  readonly small: string;
-  readonly text: string;
-  readonly tone: string;
-}
-function dealCopy(product: Readonly<Product>): DealCopy | null {
-  const offer = offerFromTags(product.tags);
-  if (offer === "aero-45") {
-    return {
-      big: "45%",
-      small: "OFF",
-      text: "No boné que vai do treino ao fim de semana.",
-      tone: "deal-lime",
-    };
-  }
-  if (offer === "run-slim") {
-    return {
-      big: "1+1",
-      small: "grátis",
-      text: "Compre uma Run Slim e leve outra. Pode misturar as cores.",
-      tone: "deal-night",
-    };
-  }
-  if (offer === "flex-treino") {
-    return {
-      big: "-15%",
-      small: "levando 3",
-      text: "Na Flex, quanto mais você leva, menos paga por cada uma.",
-      tone: "deal-ice",
-    };
-  }
-  return null;
-}
-// On the dark card a black product disappears, so it shows the first lighter color.
-function dealColor(product: Readonly<Product>, tone: string): string {
-  const variants = product.variants.nodes;
-  const dark = new Set(["Preto", "Azul-noite", "Grafite"]);
-  const pick = tone === "deal-night" ? variants.find((item) => !dark.has(item.title)) : variants[0];
-  return pick?.title ?? variants[0]?.title ?? "Preto";
-}
-function Deals({ products }: { readonly products: ReadonlyArray<Product> }): ReactElement | null {
-  const deals = products.flatMap((product) => {
-    const copy = dealCopy(product);
-    return copy === null ? [] : [{ product, copy }];
-  });
-  if (deals.length === 0) {
-    return null;
-  }
-  return (
-    <section className="section container-store">
-      <div className="section-heading">
-        <div>
-          <h2>Três jeitos de pagar menos</h2>
-          <p>As ofertas valem enquanto durar o estoque desta remessa.</p>
-        </div>
-        <Link className="text-link" to="/colecao/$slug" params={{ slug: "black-friday" }}>
-          Ver ofertas <ArrowRight size={16} />
-        </Link>
-      </div>
-      <div className="deals">
-        {deals.map(({ product, copy }) => (
-          <Link
-            key={product.id}
-            to="/produto/$slug"
-            params={{ slug: product.handle }}
-            className={`deal ${copy.tone}`}
-          >
-            <div className="deal-top">
-              <span className="deal-big">{copy.big}</span>
-              <span className="deal-small">{copy.small}</span>
-            </div>
-            <div className="deal-art">
-              <ProductVisual product={product} color={dealColor(product, copy.tone)} />
-            </div>
-            <div className="deal-foot">
-              <div>
-                <h3>{product.title}</h3>
-                <p>{copy.text}</p>
-              </div>
-              <span className="deal-go" aria-hidden="true">
-                <ArrowRight size={20} />
-              </span>
-            </div>
-          </Link>
-        ))}
-      </div>
-    </section>
   );
 }
 function Manifesto(): ReactElement {
@@ -251,7 +174,6 @@ function Index(): ReactElement {
     <>
       {heroProduct !== undefined && <Hero product={heroProduct} />}
       <Ticker />
-      <Deals products={productsIn("black-friday", products)} />
       <ProductShelf
         title="Monte seu kit"
         subtitle="Bonés, pochetes e fones. Tudo com frete grátis para todo o Brasil."
