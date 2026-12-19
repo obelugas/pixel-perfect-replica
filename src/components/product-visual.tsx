@@ -14,7 +14,34 @@ const localPhotos = {
   "pochete-run-slim": "Preto",
   "fone-k-pulse-tws-a-prova-d-agua": "Preto",
   "grip-kadencia-octo-pro": "Preto",
+  "straps-com-munhequeira": "Preto",
+  "garrafa-termica-watersy-500ml": "Preto",
+  "kit-mini-band-5-faixas": "Preto",
+  "kit-meias-soquete-cano-curto": "Preto",
+  "caneleira-tornozeleira-peso": "Preto",
+  "garrafa-termica-romantic-crown-900ml": "Preto",
+  "corda-de-pular-rolamento-360": "Preto",
+  "kit-20-itens-treino-em-casa": "Preto",
+  "barra-fixa-de-porta": "Preto",
+  "tapete-yoga-nbr-10mm": "Preto",
+  "munhequeira-elastica-crossfit-lpo": "Preto",
+  "mochila-esportiva-leve": "Azul-noite",
+  "luva-academia-neoprene": "Preto",
+  "kit-4-super-band": "Preto",
+  "kit-3-meias-up-dry-anti-bolha": "Preto",
 } as const satisfies Readonly<Record<string, string>>;
+
+// Handles with a short product video at /produtos/<handle>-video.mp4. The
+// video tab only appears for handles in this set, so a product without a
+// video file never shows a broken video. New products ship without a video
+// for now; add the handle here when its video is ready.
+const handlesWithVideo = new Set([
+  "bone-aero-tactel-respiravel",
+  "pochete-flex-treino",
+  "pochete-run-slim",
+  "fone-k-pulse-tws-a-prova-d-agua",
+  "grip-kadencia-octo-pro",
+]);
 
 function photoColor(handle: string): string | undefined {
   return Object.entries(localPhotos).find(([key]) => key === handle)?.[1];
@@ -48,7 +75,8 @@ function localPhotoSrc(handle: string, color: string): string | undefined {
 }
 
 // Extra media in public/produtos for the product: a lifestyle photo and a short
-// video. Only the six products with generated media have them.
+// video. The lifestyle photo exists for every handle in localPhotos; the video
+// only for handles in handlesWithVideo.
 export function lifestyleImageSrc(handle: string): string | undefined {
   if (photoColor(handle) === undefined) {
     return undefined;
@@ -57,7 +85,7 @@ export function lifestyleImageSrc(handle: string): string | undefined {
 }
 
 export function productVideoSrc(handle: string): string | undefined {
-  if (photoColor(handle) === undefined) {
+  if (!handlesWithVideo.has(handle)) {
     return undefined;
   }
   return `/produtos/${handle}-video.mp4`;
