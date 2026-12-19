@@ -1176,6 +1176,10 @@
   font-size: 15px;
   margin-top: 12px;
 }
+.coupon-hint {
+  font-size: 15px;
+  margin-top: 8px;
+}
 .detail-facts {
   margin-top: 24px;
   display: grid;

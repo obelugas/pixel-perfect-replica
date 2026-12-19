@@ -46,7 +46,7 @@ describe("Prazo de entrega", () => {
     const friday = new Date(2026, 11, 4);
     expect(addBusinessDays(friday, 1).getDate()).toBe(7);
   });
-  it("mostra a janela de 7 a 15 dias úteis", () => {
-    expect(deliveryWindow(new Date(2026, 11, 4))).toBe("15 e 25 de dez");
+  it("mostra a janela de 3 a 8 dias úteis", () => {
+    expect(deliveryWindow(new Date(2026, 11, 4))).toBe("9 e 16 de dez");
   });
 });

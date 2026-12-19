@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { ProductShelf, TrustBand } from "@/components/product-card";
 import { productsIn } from "@/data/products";
 import type { Product } from "@/data/products";
-import { offerFromTags } from "@/lib/offers";
 import { productsQuery } from "@/lib/shopify";
 export const Route = createFileRoute("/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(productsQuery),
@@ -81,6 +80,9 @@ function HeroImages(): ReactElement {
 function Hero({ product }: { readonly product: Product }): ReactElement {
   return (
     <section className="hero">
+      <div className="hero-stage">
+        <HeroImages />
+      </div>
       <div className="container-store hero-inner">
         <div className="hero-copy">
           <p className="hero-kicker">Feito para quem aparece todo dia</p>
@@ -97,13 +99,10 @@ function Hero({ product }: { readonly product: Product }): ReactElement {
                 Quero o meu <ArrowRight size={18} />
               </Link>
             </Button>
-            <Link className="hero-link" to="/colecao/$slug" params={{ slug: "black-friday" }}>
-              Ver todas as ofertas
+            <Link className="hero-link" to="/colecao/$slug" params={{ slug: "acessorios" }}>
+              Ver todos os acessórios
             </Link>
           </div>
-        </div>
-        <div className="hero-stage">
-          <HeroImages />
         </div>
       </div>
     </section>
@@ -160,7 +159,8 @@ function Manifesto(): ReactElement {
 function Index(): ReactElement {
   const { data: products } = useSuspenseQuery(productsQuery);
   const heroProduct =
-    products.find((product) => offerFromTags(product.tags) === "aero-45") ?? products[0];
+    products.find((product) => product.handle === "bone-aero-tactel-respiravel") ??
+    products[0];
   return (
     <>
       {heroProduct !== undefined && <Hero product={heroProduct} />}

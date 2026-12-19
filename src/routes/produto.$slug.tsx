@@ -137,7 +137,7 @@ function ProductDetail({ product }: { readonly product: Product }): ReactElement
   const total = offerTotal(price, quantity, offer);
   const saving = Math.max(listPrice * quantity - total, 0);
   const available = variant?.availableForSale === true;
-  const back = homeCollection(product);
+  const back = homeCollection();
   // The small type label above the title duplicates the title when the title
   // already starts with the type ("Boné" above "Boné Kadencia ..."), so hide
   // it in that case instead of stacking the same word twice.
@@ -430,6 +430,9 @@ function ProductDetail({ product }: { readonly product: Product }): ReactElement
             {saving > 0.009 && (
               <p className="saving">Você economiza {money(saving)} nesta compra.</p>
             )}
+            <p className="coupon-hint">
+              Primeira compra? Ganhe 5% OFF com o cupom <b>PRIMEIRACOMPRA</b>.
+            </p>
             <ul className="detail-facts">
               <li>
                 <Truck />

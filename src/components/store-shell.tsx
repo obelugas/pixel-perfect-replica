@@ -47,10 +47,6 @@ export function StoreShell({ children }: { readonly children: ReactNode }): Reac
     <>
       <div className="announcement">
         <strong>Frete grátis</strong> para todo o Brasil
-        <span className="announcement-extra">
-          {" "}
-          · Até <strong>45% OFF</strong> enquanto durar o estoque
-        </span>
       </div>
       <header className="store-header">
         <div className="header-main container-store">
@@ -192,7 +188,7 @@ export function StoreShell({ children }: { readonly children: ReactNode }): Reac
             </div>
           </div>
           <div className="footer-bottom">
-            <span>© 2026 Kadência Fit · CNPJ 00.000.000/0001-00</span>
+            <span>© 2026 Kadência Fit · CNPJ 50.634.715/0001-74</span>
             <span>Pix · Cartão em até 12x · Boleto</span>
           </div>
         </div>
@@ -255,7 +251,7 @@ export function StoreShell({ children }: { readonly children: ReactNode }): Reac
           </SheetHeader>
           <div className="mt-6 text-sm leading-relaxed text-mute">
             {help === "Prazos de entrega"
-              ? "Envio em até 2 dias úteis. Entrega em média de 7 a 15 dias úteis após a confirmação do pagamento."
+              ? "Envio em até 2 dias úteis. Entrega em 3 a 8 dias úteis no envio padrão (grátis) ou em 2 a 5 dias úteis no expresso (R$27,90)."
               : help === "Trocas e devoluções"
                 ? "Você pode solicitar troca ou devolução em até 7 dias após o recebimento, conforme o CDC. Garantia de 30 dias contra defeitos de fabricação."
                 : help === "Rastrear pedido"

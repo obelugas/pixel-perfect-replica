@@ -51,7 +51,7 @@ export function money(amount: number | string): string {
 }
 export function productTag(product: Readonly<Product>): string | undefined {
   return product.tags.find((tag) =>
-    ["45% OFF", "Compre 1 leve 2", "Desconto progressivo"].includes(tag),
+    ["Compre 1 leve 2", "Desconto progressivo"].includes(tag),
   );
 }
 export function productSpecs(product: Readonly<Product>): ReadonlyArray<string> {
@@ -553,22 +553,19 @@ export const collections = [
   },
   { slug: "feminino", title: "Moda feminina", line: "Peças de treino femininas." },
   { slug: "masculino", title: "Moda masculina", line: "Peças de treino masculinas." },
-  {
-    slug: "black-friday",
-    title: "Black Friday",
-    line: "Os preços mais baixos da temporada, enquanto durar o estoque.",
-  },
 ];
 // Products of a collection, read from the Shopify tags (the slug is the tag).
 export function productsIn(slug: string, products: ReadonlyArray<Product>): Array<Product> {
   return products.filter((product) => product.tags.includes(slug));
 }
-// The collection a product page points back to: the sale first, if it is part of it.
-export function homeCollection(product: Readonly<Product>): { slug: string; title: string } {
-  const sale = product.tags.includes("black-friday");
-  return sale
-    ? { slug: "black-friday", title: "Black Friday" }
-    : { slug: "acessorios", title: "Acessórios" };
+export interface CollectionLink {
+  slug: string;
+  title: string;
+}
+
+// The collection a product page points back to.
+export function homeCollection(): CollectionLink {
+  return { slug: "acessorios", title: "Acessórios" };
 }
 export function discountPercent(variant: Readonly<Variant> | undefined): number {
   if (variant === undefined || variant.compareAtPrice === null) {
@@ -589,7 +586,7 @@ export const faqs = [
   },
   {
     title: "Qual é o prazo de entrega?",
-    text: "Em média, de 7 a 15 dias úteis após a confirmação do pagamento.",
+    text: "De 3 a 8 dias úteis no envio padrão (grátis) ou de 2 a 5 dias úteis no expresso (R$27,90), após a confirmação do pagamento.",
   },
   {
     title: "Como funciona a troca e devolução?",
