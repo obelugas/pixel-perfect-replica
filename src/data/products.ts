@@ -30,6 +30,7 @@ export const colors = [
   { name: "Café", className: "color-coffee" },
   { name: "Verde-oliva", className: "color-olive" },
   { name: "Azul-noite", className: "color-blue" },
+  { name: "Azul-marinho", className: "color-blue" },
   { name: "Vinho", className: "color-wine" },
   { name: "Verde", className: "color-green" },
   { name: "Cinza", className: "color-gray" },
@@ -186,6 +187,13 @@ export function productSpecs(product: Readonly<Product>): ReadonlyArray<string> 
       "Kit com 3 pares de cano médio",
       "UP DRY anti bolha",
       "Corrida, bike, caminhada e academia",
+    ];
+  }
+  if (product.title.includes("Bermuda")) {
+    return [
+      "Tactel leve de secagem rápida",
+      "Elástico na cintura com cordão · 3 bolsos",
+      "Tamanhos P a GG · treino, corrida e praia",
     ];
   }
   return [
@@ -540,6 +548,26 @@ export function productBenefits(product: Readonly<Product>): ReadonlyArray<Produ
       {
         heading: "Cano médio que fica no lugar",
         text: "O cano médio não desce no tênis e não aperta a panturrilha.",
+      },
+    ];
+  }
+  if (product.title.includes("Bermuda")) {
+    return [
+      {
+        heading: "Leve, seca rápido e não atrapalha",
+        text: "O Tactel leve seca rápido e não pesa, para treinar, correr e ir à praia sem trocar de bermuda.",
+        image: "/produtos/bermuda-masculina-tactel-lifestyle.webp",
+        alt: "Homem se alongando de Bermuda Masculina Tactel na academia",
+      },
+      {
+        heading: "Cintura que ajusta no corpo",
+        text: "Elástico na cintura com cordão para ajustar do jeito que você gosta, sem apertar na hora do exercício.",
+        image: "/produtos/bermuda-masculina-tactel.webp",
+        alt: "Bermuda Masculina Tactel preta",
+      },
+      {
+        heading: "3 bolsos para o essencial",
+        text: "Dois bolsos laterais e um traseiro para celular, chave e carteira, do treino à praia.",
       },
     ];
   }

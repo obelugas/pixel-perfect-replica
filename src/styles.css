@@ -1082,6 +1082,26 @@
   background: var(--destructive);
   transform: rotate(45deg);
 }
+.size-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.size-button {
+  min-width: 48px;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  font-weight: 600;
+  font-size: 15px;
+  background: #fff;
+}
+.size-button.active {
+  background: var(--night);
+  color: var(--ice);
+  border-color: var(--night);
+}
 .bundles {
   margin-top: 26px;
   display: grid;

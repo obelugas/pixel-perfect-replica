@@ -40,7 +40,7 @@ import {
   productBenefits,
   productSpecs,
 } from "@/data/products";
-import type { Product } from "@/data/products";
+import type { Product, Variant } from "@/data/products";
 import {
   bundleOptions,
   clampQuantity,
@@ -98,10 +98,39 @@ function useRecentlySeen(productId: string): Array<string> {
   }, [productId]);
   return recent;
 }
+// The value of one option of a variant ("Cor", "Tamanho"), when the product
+// has that option.
+function variantOption(variant: Variant | undefined, name: string): string | undefined {
+  return variant?.selectedOptions.find((item) => item.name === name)?.value;
+}
 function ProductDetail({ product }: { readonly product: Product }): ReactElement {
   const { data: products } = useSuspenseQuery(productsQuery);
   const variants = product.variants.nodes;
   const [selectedId, setSelectedId] = useState(featuredVariant(product)?.id ?? "");
+  // The color is the "Cor" option when the product has one; otherwise the
+  // variant title, which is the color for single-option products. Sizes come
+  // from the "Tamanho" option when it exists.
+  const colorValues = [
+    ...new Set(variants.map((item) => variantOption(item, "Cor") ?? item.title)),
+  ];
+  const sizeValues = [
+    ...new Set(
+      variants
+        .map((item) => variantOption(item, "Tamanho"))
+        .filter((item): item is string => item !== undefined),
+    ),
+  ];
+  function selectVariant(colorValue: string, sizeValue: string | undefined): void {
+    const target = variants.find((item) => {
+      const itemColor = variantOption(item, "Cor") ?? item.title;
+      const itemSize = variantOption(item, "Tamanho");
+      return itemColor === colorValue && (sizeValue === undefined || itemSize === sizeValue);
+    });
+    if (target !== undefined) {
+      setSelectedId(target.id);
+      setGallery("color");
+    }
+  }
   // Gallery view: the photo of the selected color, the model photo, the
   // lifestyle photos, or the product video. Picking a color always goes back
   // to the color photo.
@@ -118,6 +147,8 @@ function ProductDetail({ product }: { readonly product: Product }): ReactElement
   const benefits = productBenefits(product);
   const offer = offerFromTags(product.tags);
   const variant = variants.find((item) => item.id === selectedId);
+  const color = variantOption(variant, "Cor") ?? variant?.title ?? "Preto";
+  const size = variantOption(variant, "Tamanho");
   const price = Number(variant?.price.amount ?? "0");
   const listPrice = Number(variant?.compareAtPrice?.amount ?? "0");
   const bundles = bundleOptions(offer, price);
@@ -128,7 +159,6 @@ function ProductDetail({ product }: { readonly product: Product }): ReactElement
   const addItem = useCartStore((state) => state.addItem);
   const busy = useCartStore((state) => state.isLoading || state.isSyncing);
   const recent = useRecentlySeen(product.id);
-  const color = variant?.title ?? "Preto";
   const model = modelImageSrc(product.handle, color);
   // A model photo that fails to load (for example, before the file is
   // uploaded) hides instead of showing a broken image.
@@ -242,19 +272,18 @@ function ProductDetail({ product }: { readonly product: Product }): ReactElement
               </div>
             </div>
             <div className="thumbnails">
-              {variants.map((item) => (
+              {colorValues.map((item) => (
                 <button
                   type="button"
-                  key={item.id}
-                  className={`thumbnail ${gallery === "color" && item.id === selectedId ? "active" : ""}`}
-                  aria-label={`Ver ${item.title}`}
-                  aria-pressed={gallery === "color" && item.id === selectedId}
+                  key={item}
+                  className={`thumbnail ${gallery === "color" && item === color ? "active" : ""}`}
+                  aria-label={`Ver ${item}`}
+                  aria-pressed={gallery === "color" && item === color}
                   onClick={() => {
-                    setSelectedId(item.id);
-                    setGallery("color");
+                    selectVariant(item, size);
                   }}
                 >
-                  <ProductVisual product={product} color={item.title} />
+                  <ProductVisual product={product} color={item} />
                 </button>
               ))}
               {showModel && model !== undefined && (
@@ -343,22 +372,51 @@ function ProductDetail({ product }: { readonly product: Product }): ReactElement
                 Cor: <strong>{color}</strong>
               </p>
               <div className="swatches">
-                {variants.map((item) => (
-                  <button
-                    type="button"
-                    key={item.id}
-                    title={item.title}
-                    className={`swatch ${colorClass(item.title)} ${selectedId === item.id ? "active" : ""} ${item.availableForSale ? "" : "sold"}`}
-                    aria-label={`Selecionar cor ${item.title}`}
-                    aria-pressed={selectedId === item.id}
-                    onClick={() => {
-                      setSelectedId(item.id);
-                      setGallery("color");
-                    }}
-                  />
-                ))}
+                {colorValues.map((item) => {
+                  const availableColor = variants.some(
+                    (variantItem) =>
+                      (variantOption(variantItem, "Cor") ?? variantItem.title) === item &&
+                      variantItem.availableForSale,
+                  );
+                  return (
+                    <button
+                      type="button"
+                      key={item}
+                      title={item}
+                      className={`swatch ${colorClass(item)} ${item === color ? "active" : ""} ${availableColor ? "" : "sold"}`}
+                      aria-label={`Selecionar cor ${item}`}
+                      aria-pressed={item === color}
+                      onClick={() => {
+                        selectVariant(item, size);
+                      }}
+                    />
+                  );
+                })}
               </div>
             </div>
+            {sizeValues.length > 0 && (
+              <div className="detail-block">
+                <p className="detail-label">
+                  Tamanho: <strong>{size ?? "Selecione"}</strong>
+                </p>
+                <div className="size-row">
+                  {sizeValues.map((item) => (
+                    <button
+                      type="button"
+                      key={item}
+                      className={`size-button ${item === size ? "active" : ""}`}
+                      aria-label={`Selecionar tamanho ${item}`}
+                      aria-pressed={item === size}
+                      onClick={() => {
+                        selectVariant(color, item);
+                      }}
+                    >
+                      {item}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
             {bundles.length > 0 ? (
               <fieldset className="bundles">
                 <legend className="detail-label">Escolha seu kit</legend>

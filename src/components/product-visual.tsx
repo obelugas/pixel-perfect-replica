@@ -29,6 +29,7 @@ const localPhotos = {
   "luva-academia-neoprene": "Preto",
   "kit-4-super-band": "Preto",
   "kit-3-meias-up-dry-anti-bolha": "Preto",
+  "bermuda-masculina-tactel": "Preto",
 } as const satisfies Readonly<Record<string, string>>;
 
 // Handles with a short product video at /produtos/<handle>-video.mp4. The
@@ -171,5 +172,13 @@ export function ProductVisual({
 export function featuredVariant(product: Readonly<Product>): Variant | undefined {
   const variants = product.variants.nodes;
   const photo = photoColor(product.handle)?.toLocaleLowerCase("pt-BR");
-  return variants.find((item) => item.title.toLocaleLowerCase("pt-BR") === photo) ?? variants[0];
+  return (
+    variants.find(
+      (item) =>
+        item.selectedOptions.some(
+          (option) =>
+            option.name === "Cor" && option.value.toLocaleLowerCase("pt-BR") === photo,
+        ) || item.title.toLocaleLowerCase("pt-BR") === photo,
+    ) ?? variants[0]
+  );
 }
