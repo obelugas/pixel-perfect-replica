@@ -54,6 +54,15 @@ function sortProducts(products: ReadonlyArray<Product>, sort: Sort): Array<Produ
   }
   return [...products];
 }
+// Rótulo do filtro: os tipos no Shopify já vêm no plural para os produtos
+// novos ("Garrafas térmicas", "Pesos"), então só os quatro tipos no singular
+// ganham o "s". O valor usado no filtro continua sendo o tipo original.
+function typeLabel(item: string): string {
+  if (item === "Boné" || item === "Pochete" || item === "Fone" || item === "Grip") {
+    return `${item}s`;
+  }
+  return item;
+}
 function Collection(): ReactElement {
   const collection = Route.useLoaderData();
   const { data: allProducts } = useSuspenseQuery(productsQuery);
@@ -103,7 +112,7 @@ function Collection(): ReactElement {
                       setType(item);
                     }}
                   >
-                    {item === "Todos" ? "Todos" : `${item}s`}
+                    {typeLabel(item)}
                   </button>
                 ))}
               </div>
