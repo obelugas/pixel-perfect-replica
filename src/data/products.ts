@@ -220,7 +220,7 @@ export function productBenefits(product: Readonly<Product>): ReadonlyArray<Produ
       {
         heading: "Ventilação que respira junto: sem abafamento no treino",
         text: "Os painéis perfurados deixam o ar circular e evitam aquele abafamento que incomoda no treino. Cabeça fresca, sem umidade acumulada.",
-        image: "/produtos/bone-aero-tactel-respiravel-modelo-areia.webp",
+        image: "/produtos/bone-aero-tactel-respiravel-modelo-areia-torax.webp",
         alt: "Modelo usando o Boné Aero Tactel areia ao ar livre",
       },
       {
