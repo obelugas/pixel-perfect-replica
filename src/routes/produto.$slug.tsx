@@ -30,7 +30,9 @@ import {
   ProductVisual,
 } from "@/components/product-visual";
 import { ProductReviews } from "@/components/product-reviews";
+import { ProductStars } from "@/components/product-stars";
 import { ProductCard } from "@/components/product-card";
+import { reviewsFor } from "@/data/reviews";
 import {
   colorClass,
   discountPercent,
@@ -355,6 +357,11 @@ function ProductDetail({ product }: { readonly product: Product }): ReactElement
           <div className="detail-info">
             {showType && <p className="detail-type">{product.productType}</p>}
             <h1 className="detail-title">{product.title}</h1>
+            {reviewsFor(product.handle).length > 0 && (
+              <a className="detail-stars" href="#avaliacoes">
+                <ProductStars handle={product.handle} />
+              </a>
+            )}
             <div className="detail-price">
               <strong>{money(price)}</strong>
               {listPrice > price && <del>{money(listPrice)}</del>}

@@ -6,6 +6,7 @@ import { colorClass, discountPercent, money, productTag } from "@/data/products"
 import type { Product } from "@/data/products";
 import { offerFromTags } from "@/lib/offers";
 import { featuredVariant, ProductVisual } from "./product-visual";
+import { ProductStars } from "./product-stars";
 function offerLine(product: Readonly<Product>, price: number): string | null {
   const offer = offerFromTags(product.tags);
   if (offer === "run-slim") {
@@ -47,6 +48,7 @@ export function ProductCard({ product }: { readonly product: Product }): ReactEl
         <Link to="/produto/$slug" params={{ slug: product.handle }} className="pcard-name">
           {product.title}
         </Link>
+        <ProductStars handle={product.handle} />
         <div className="pcard-price">
           {product.tags.includes("a-partir") && <small>a partir de</small>}
           <strong>{money(price)}</strong>

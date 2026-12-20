@@ -232,7 +232,7 @@ export function ProductReviews({ handle }: { readonly handle: string }): ReactEl
     return null;
   }
   return (
-    <section className="section container-store reviews-section">
+    <section id="avaliacoes" className="section container-store reviews-section">
       <div className="section-heading">
         <h2>Avaliações de clientes</h2>
       </div>

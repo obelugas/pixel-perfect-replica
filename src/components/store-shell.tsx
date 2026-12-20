@@ -28,6 +28,10 @@ export function Logo(): ReactElement {
     />
   );
 }
+// Search ignores accents so "bone" finds "boné".
+function normalizeSearch(value: string): string {
+  return value.normalize("NFD").replaceAll(/[\u0300-\u036F]/gu, "").toLocaleLowerCase("pt-BR");
+}
 export function StoreShell({ children }: { readonly children: ReactNode }): ReactElement {
   const [menu, setMenu] = useState(false);
   const [search, setSearch] = useState(false);
@@ -38,7 +42,7 @@ export function StoreShell({ children }: { readonly children: ReactNode }): Reac
   const setOpen = useCartStore((state) => state.setOpen);
   const count = items.reduce((sum, item) => sum + item.quantity, 0);
   const matching = products.filter((product) =>
-    product.title.toLocaleLowerCase("pt-BR").includes(term.toLocaleLowerCase("pt-BR")),
+    normalizeSearch(product.title).includes(normalizeSearch(term)),
   );
   const visibleCollections = collections.filter(
     (collection) => products.length === 0 || productsIn(collection.slug, products).length > 0,
@@ -47,6 +51,10 @@ export function StoreShell({ children }: { readonly children: ReactNode }): Reac
     <>
       <div className="announcement">
         <strong>Frete grátis</strong> para todo o Brasil
+        <span className="announcement-extra">
+          {" "}
+          · 1º pedido com 5% OFF: PRIMEIRACOMPRA · Envio em até 2 dias úteis
+        </span>
       </div>
       <header className="store-header">
         <div className="header-main container-store">
@@ -80,6 +88,15 @@ export function StoreShell({ children }: { readonly children: ReactNode }): Reac
                 {collection.title}
               </Link>
             ))}
+            <Link
+              to="/fale-conosco"
+              activeProps={{ className: "active" }}
+              onClick={() => {
+                setMenu(false);
+              }}
+            >
+              Fale conosco
+            </Link>
           </nav>
           <div className="header-actions">
             <Button
@@ -148,20 +165,19 @@ export function StoreShell({ children }: { readonly children: ReactNode }): Reac
             <div>
               <h3>Ajuda</h3>
               <div className="footer-links">
-                {["Rastrear pedido", "Trocas e devoluções", "Prazos de entrega", "Atendimento"].map(
-                  (label) => (
-                    <Button
-                      variant="header"
-                      key={label}
-                      className="h-auto min-h-8 justify-start p-0 text-[15px] font-normal hover:bg-transparent hover:text-lime"
-                      onClick={() => {
-                        setHelp(label);
-                      }}
-                    >
-                      {label}
-                    </Button>
-                  ),
-                )}
+                {["Rastrear pedido", "Trocas e devoluções", "Prazos de entrega"].map((label) => (
+                  <Button
+                    variant="header"
+                    key={label}
+                    className="h-auto min-h-8 justify-start p-0 text-[15px] font-normal hover:bg-transparent hover:text-lime"
+                    onClick={() => {
+                      setHelp(label);
+                    }}
+                  >
+                    {label}
+                  </Button>
+                ))}
+                <Link to="/fale-conosco">Fale conosco</Link>
               </div>
             </div>
             <div>
@@ -186,6 +202,18 @@ export function StoreShell({ children }: { readonly children: ReactNode }): Reac
                 </Button>
               </form>
             </div>
+          </div>
+          <div className="footer-contact">
+            Atendimento:{" "}
+            <a href="mailto:kadenciafit@gmail.com">kadenciafit@gmail.com</a>
+            {" · "}
+            <a href="https://wa.me/5516993897558" target="_blank" rel="noreferrer">
+              WhatsApp (16) 99389-7558
+            </a>
+            {", seg a sex 9h–18h · "}
+            <a href="https://www.instagram.com/kadenciafitoficial" target="_blank" rel="noreferrer">
+              @kadenciafitoficial
+            </a>
           </div>
           <div className="footer-bottom">
             <span>© 2026 Kadência Fit · CNPJ 50.634.715/0001-74</span>
@@ -250,15 +278,39 @@ export function StoreShell({ children }: { readonly children: ReactNode }): Reac
             <SheetDescription>KADÊNCIA FIT · Nós estamos com você.</SheetDescription>
           </SheetHeader>
           <div className="mt-6 text-sm leading-relaxed text-mute">
-            {help === "Prazos de entrega"
-              ? "Envio em até 2 dias úteis. Entrega em 3 a 8 dias úteis no envio padrão (grátis) ou em 2 a 5 dias úteis no expresso (R$27,90)."
-              : help === "Trocas e devoluções"
-                ? "Você pode solicitar troca ou devolução em até 7 dias após o recebimento, conforme o CDC. Garantia de 30 dias contra defeitos de fabricação."
-                : help === "Rastrear pedido"
-                  ? "Assim que seu pedido for despachado, nós enviaremos o código de rastreio por e-mail e WhatsApp."
-                  : help === "Minha conta"
-                    ? "Após a compra, os detalhes e as atualizações do seu pedido chegam no seu e-mail."
-                    : "Nós estamos preparando nosso canal de atendimento. Em breve, você poderá falar diretamente com a KADÊNCIA FIT."}
+            {help === "Prazos de entrega" ? (
+              "Envio em até 2 dias úteis. Entrega em 3 a 8 dias úteis no envio padrão (grátis) ou em 2 a 5 dias úteis no expresso (R$27,90)."
+            ) : help === "Trocas e devoluções" ? (
+              <>
+                <p>
+                  Você tem 7 dias corridos após o recebimento para trocar ou devolver, conforme o
+                  art. 49 do CDC.
+                </p>
+                <p className="mt-3">Para solicitar:</p>
+                <ol className="mt-1 list-decimal pl-5">
+                  <li>
+                    Chame no WhatsApp (16) 99389-7558 ou escreva para kadenciafit@gmail.com,
+                    informando o número do pedido e o motivo.
+                  </li>
+                  <li>Nós passamos as instruções de postagem da devolução.</li>
+                  <li>
+                    Após o recebimento e a conferência do produto, o reembolso sai em até 7 dias
+                    úteis, pelo mesmo meio de pagamento.
+                  </li>
+                </ol>
+                <p className="mt-3">Defeito de fabricação tem garantia de 30 dias.</p>
+              </>
+            ) : help === "Rastrear pedido" ? (
+              "Assim que seu pedido for despachado, nós enviaremos o código de rastreio por e-mail e WhatsApp."
+            ) : help === "Minha conta" ? (
+              "Após a compra, os detalhes e as atualizações do seu pedido chegam no seu e-mail."
+            ) : (
+              <>
+                Fale com a gente no WhatsApp (16) 99389-7558, de segunda a sexta, das 9h às 18h,
+                ou pelo e-mail kadenciafit@gmail.com. Para trocas e devoluções, informe o número
+                do pedido.
+              </>
+            )}
           </div>
         </SheetContent>
       </Sheet>

@@ -58,7 +58,7 @@ export function bundleOptions(offer: Offer, price: number): ReadonlyArray<Bundle
 }
 export function offerHeadline(offer: Offer): string | null {
   if (offer === "run-slim") {
-    return "Compre 1, leve 2. A cada duas unidades, você paga uma. Pode misturar as cores.";
+    return "Compre 1, leve 2. A cada duas unidades, você paga uma. Segunda unidade na mesma cor (preto).";
   }
   if (offer === "flex-treino") {
     return "Quanto mais, menor o preço: 10% OFF em 2 unidades e 15% OFF a partir de 3.";

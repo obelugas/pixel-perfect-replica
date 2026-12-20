@@ -208,6 +208,10 @@ export function CartDrawer(): ReactElement {
                 Oferta calculada. A finalização aguarda a ativação deste desconto no Shopify.
               </p>
             )}
+            <p className="mb-4 text-xs leading-relaxed text-mute">
+              Primeiro pedido? O cupom PRIMEIRACOMPRA entra automático no checkout e você ganha
+              5% de desconto. Frete grátis para todo o Brasil · Envio em até 2 dias úteis.
+            </p>
             <Button
               variant="brand"
               size="brand"

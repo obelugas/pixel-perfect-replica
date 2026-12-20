@@ -650,6 +650,18 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+.product-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 13px;
+  color: oklch(0.6 0.012 55);
+}
+.product-stars .review-stars {
+  font-size: 14px;
+  letter-spacing: 1px;
+}
 .pcard-price {
   display: flex;
   align-items: baseline;
@@ -813,6 +825,19 @@
   background: transparent;
   font-size: 16px;
   outline: none;
+}
+.footer-contact {
+  padding-bottom: 20px;
+  font-size: 13px;
+  color: oklch(0.65 0.012 55);
+}
+.footer-contact a {
+  color: oklch(0.78 0.012 55);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.footer-contact a:hover {
+  color: var(--lime-glow);
 }
 .footer-bottom {
   border-top: 1px solid var(--night2);
@@ -1000,6 +1025,13 @@
   font-style: italic;
   line-height: 1.05;
   margin: 6px 0 18px;
+}
+.detail-stars {
+  display: block;
+  width: fit-content;
+  margin: -8px 0 14px;
+  color: inherit;
+  text-decoration: none;
 }
 .detail-price {
   display: flex;
@@ -1909,4 +1941,36 @@
     transition: none !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ---------- Fale conosco ---------- */
+.contact-page {
+  padding-block: 48px 72px;
+}
+.contact-page h1 {
+  font-size: clamp(36px, 4.6vw, 56px);
+  font-weight: 900;
+  font-style: italic;
+  line-height: 1.05;
+}
+.contact-page > p {
+  margin-block: 8px;
+}
+.contact-channels {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 16px;
+  margin-block: 8px 40px;
+}
+.contact-channels p a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.contact-steps {
+  list-style: decimal;
+  padding-left: 20px;
+  margin-block: 8px 16px;
+  display: grid;
+  gap: 6px;
 }
