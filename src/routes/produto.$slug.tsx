@@ -32,7 +32,7 @@ import {
 import { ProductReviews } from "@/components/product-reviews";
 import { ProductStars } from "@/components/product-stars";
 import { ProductCard } from "@/components/product-card";
-import { reviewsFor } from "@/data/reviews";
+import { ratingFor } from "@/data/reviews";
 import {
   colorClass,
   discountPercent,
@@ -175,6 +175,7 @@ function ProductDetail({ product }: { readonly product: Product }): ReactElement
     .toLocaleLowerCase("pt-BR")
     .startsWith(product.productType.toLocaleLowerCase("pt-BR"));
   const headline = offerHeadline(offer);
+  const rating = ratingFor(product.handle);
   // The product object is replaced when Shopify data refreshes, so the last
   // reported id keeps ViewContent to one event per product viewed.
   const viewedRef = useRef<string | null>(null);
@@ -357,10 +358,15 @@ function ProductDetail({ product }: { readonly product: Product }): ReactElement
           <div className="detail-info">
             {showType && <p className="detail-type">{product.productType}</p>}
             <h1 className="detail-title">{product.title}</h1>
-            {reviewsFor(product.handle).length > 0 && (
+            {rating !== null && rating.hasReviews && (
               <a className="detail-stars" href="#avaliacoes">
                 <ProductStars handle={product.handle} />
               </a>
+            )}
+            {rating !== null && !rating.hasReviews && (
+              <span className="detail-stars">
+                <ProductStars handle={product.handle} />
+              </span>
             )}
             <div className="detail-price">
               <strong>{money(price)}</strong>

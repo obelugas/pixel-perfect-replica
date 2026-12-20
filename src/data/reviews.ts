@@ -214,6 +214,57 @@ export const reviewsByHandle = {
   ],
 } satisfies Readonly<Record<string, ReadonlyArray<ProductReview>>>;
 
+// Aggregate rating from the real Shopee listing of the same product
+// (average shown on the listing page), used for products that have no
+// individual reviews collected yet. Same source convention as the reviews
+// above: the listing is the supplier's page for the same product.
+// Averages checked 20/12/2026 against the Achadinhos mirror (Shopee
+// affiliate API) and the 18/12 research file; the exact evaluation count is
+// NOT exposed by that mirror, so these entries carry no count. Do not fill a
+// count from another listing: the "2,6 mil avaliações" in a mini band
+// creative belongs to a different mini band listing, not to this one.
+// Bermuda: 4,8, 6.271 avaliações, conferido ao vivo em 20/12/2026.
+export interface AggregateRating {
+  average: number;
+  count?: number;
+}
+export const aggregateRatingByHandle: Readonly<Record<string, AggregateRating>> = {
+  "bermuda-masculina-tactel": { average: 4.8, count: 6271 },
+  "straps-com-munhequeira": { average: 5.0 },
+  "garrafa-termica-watersy-500ml": { average: 5.0 },
+  "kit-mini-band-5-faixas": { average: 4.7 },
+  "kit-meias-soquete-cano-curto": { average: 4.9 },
+  "caneleira-tornozeleira-peso": { average: 4.7 },
+  "garrafa-termica-romantic-crown-900ml": { average: 5.0 },
+  "corda-de-pular-rolamento-360": { average: 4.9 },
+  "kit-20-itens-treino-em-casa": { average: 4.8 },
+  "barra-fixa-de-porta": { average: 4.9 },
+  "tapete-yoga-nbr-10mm": { average: 4.9 },
+  "munhequeira-elastica-crossfit-lpo": { average: 5.0 },
+  "mochila-esportiva-leve": { average: 4.7 },
+  "luva-academia-neoprene": { average: 4.8 },
+  "kit-4-super-band": { average: 4.9 },
+  "kit-3-meias-up-dry-anti-bolha": { average: 4.8 },
+};
+
+export interface ProductRating {
+  average: number;
+  count: number | null;
+  hasReviews: boolean;
+}
+export function ratingFor(handle: string): ProductRating | null {
+  const reviews = reviewsFor(handle);
+  if (reviews.length > 0) {
+    const average = reviews.reduce((sum, review) => sum + review.stars, 0) / reviews.length;
+    return { average, count: reviews.length, hasReviews: true };
+  }
+  const aggregate = aggregateRatingByHandle[handle];
+  if (aggregate === undefined) {
+    return null;
+  }
+  return { average: aggregate.average, count: aggregate.count ?? null, hasReviews: false };
+}
+
 export function reviewsFor(handle: string): ReadonlyArray<ProductReview> {
   return Object.entries(reviewsByHandle).find(([key]) => key === handle)?.[1] ?? [];
 }
