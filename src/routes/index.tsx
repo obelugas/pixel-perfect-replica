@@ -6,7 +6,6 @@ import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ProductShelf, TrustBand } from "@/components/product-card";
 import { productsIn } from "@/data/products";
-import type { Product } from "@/data/products";
 import { productsQuery } from "@/lib/shopify";
 export const Route = createFileRoute("/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(productsQuery),
@@ -77,7 +76,7 @@ function HeroImages(): ReactElement {
     </div>
   );
 }
-function Hero({ product }: { readonly product: Product }): ReactElement {
+function Hero(): ReactElement {
   return (
     <section className="hero">
       <div className="hero-stage">
@@ -95,13 +94,10 @@ function Hero({ product }: { readonly product: Product }): ReactElement {
           </p>
           <div className="hero-actions">
             <Button variant="brand" size="brand" asChild>
-              <Link to="/produto/$slug" params={{ slug: product.handle }}>
-                Quero o meu <ArrowRight size={18} />
+              <Link to="/colecao/$slug" params={{ slug: "acessorios" }}>
+                Ver todo o catálogo <ArrowRight size={18} />
               </Link>
             </Button>
-            <Link className="hero-link" to="/colecao/$slug" params={{ slug: "acessorios" }}>
-              Ver todos os acessórios
-            </Link>
           </div>
         </div>
       </div>
@@ -158,12 +154,9 @@ function Manifesto(): ReactElement {
 }
 function Index(): ReactElement {
   const { data: products } = useSuspenseQuery(productsQuery);
-  const heroProduct =
-    products.find((product) => product.handle === "bone-aero-tactel-respiravel") ??
-    products[0];
   return (
     <>
-      {heroProduct !== undefined && <Hero product={heroProduct} />}
+      <Hero />
       <Ticker />
       <ProductShelf
         title="Monte seu kit"

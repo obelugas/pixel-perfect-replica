@@ -275,12 +275,6 @@
   margin-top: 34px;
   flex-wrap: wrap;
 }
-.hero-link {
-  font-weight: 600;
-  font-size: 15px;
-  border-bottom: 1px solid var(--lime-glow);
-  padding-block: 4px;
-}
 .hero-copy {
   position: relative;
   z-index: 1;
