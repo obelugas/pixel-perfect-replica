@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { bundleOptions, clampQuantity, offerFromTags, offerTotal } from "./offers";
-import { addBusinessDays, deliveryWindow } from "./delivery";
 describe("Ofertas KADÊNCIA", () => {
   it("Run Slim cobra ceil(qtd/2) unidades", () => {
     expect(offerTotal(69.9, 1, "run-slim")).toBe(69.9);
@@ -39,14 +38,5 @@ describe("Ofertas KADÊNCIA", () => {
     expect(flex.map((option) => option.best)).toEqual([false, false, true]);
     expect(run.some((option) => option.best)).toBe(false);
     expect(bundleOptions("normal", 69.9)).toEqual([]);
-  });
-});
-describe("Prazo de entrega", () => {
-  it("pula sábado e domingo", () => {
-    const friday = new Date(2026, 11, 4);
-    expect(addBusinessDays(friday, 1).getDate()).toBe(7);
-  });
-  it("mostra a janela de 3 a 8 dias úteis", () => {
-    expect(deliveryWindow(new Date(2026, 11, 4))).toBe("9 e 16 de dez");
   });
 });

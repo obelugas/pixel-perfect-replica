@@ -48,7 +48,6 @@ import {
   offerHeadline,
   offerTotal,
 } from "@/lib/offers";
-import { deliveryWindow } from "@/lib/delivery";
 import { productsQuery } from "@/lib/shopify";
 import { shopifyNumericId, trackMetaEvent } from "@/lib/meta-pixel";
 import { useCartStore } from "@/stores/cart";
@@ -153,7 +152,6 @@ function ProductDetail({ product }: { readonly product: Product }): ReactElement
   const listPrice = Number(variant?.compareAtPrice?.amount ?? "0");
   const bundles = bundleOptions(offer, price);
   const [quantity, setQuantity] = useState(bundles[0]?.quantity ?? 1);
-  const [delivery, setDelivery] = useState<string | null>(null);
   const [showBar, setShowBar] = useState(false);
   const buyRef = useRef<HTMLDivElement>(null);
   const addItem = useCartStore((state) => state.addItem);
@@ -175,9 +173,6 @@ function ProductDetail({ product }: { readonly product: Product }): ReactElement
     .toLocaleLowerCase("pt-BR")
     .startsWith(product.productType.toLocaleLowerCase("pt-BR"));
   const headline = offerHeadline(offer);
-  useEffect(() => {
-    setDelivery(deliveryWindow(new Date()));
-  }, []);
   // The product object is replaced when Shopify data refreshes, so the last
   // reported id keeps ViewContent to one event per product viewed.
   const viewedRef = useRef<string | null>(null);
@@ -495,21 +490,19 @@ function ProductDetail({ product }: { readonly product: Product }): ReactElement
               <li>
                 <Truck />
                 <span>
-                  <b>Frete grátis.</b>{" "}
-                  {available ? "Envio em até 2 dias úteis" : "Indisponível nesta cor"}
-                  {available && delivery !== null && <>, chega entre {delivery}.</>}
+                  <b>Frete grátis.</b>
                 </span>
               </li>
               <li>
                 <RotateCcw />
                 <span>
-                  <b>Troca em 7 dias</b> após o recebimento, sem burocracia.
+                  <b>Troca em 7 dias</b>
                 </span>
               </li>
               <li>
                 <ShieldCheck />
                 <span>
-                  <b>Pagamento seguro</b>. Nós não guardamos dados do cartão.
+                  <b>Pagamento seguro.</b>
                 </span>
               </li>
             </ul>
