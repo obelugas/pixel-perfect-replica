@@ -877,6 +877,8 @@
   font-weight: 500;
   font-size: 15px;
   background: #fff;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 .chip.active {
   background: var(--night);
