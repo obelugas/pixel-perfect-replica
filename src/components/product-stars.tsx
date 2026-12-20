@@ -16,13 +16,13 @@ export function ProductStars({ handle }: { readonly handle: string }): ReactElem
         {"★".repeat(filled)}
         {"☆".repeat(5 - filled)}
       </span>
-      {rating.count !== null ? (
+      {rating.count === null ? (
+        <span>{rating.average.toFixed(1).replace(".", ",")}</span>
+      ) : (
         <span>
           {rating.count.toLocaleString("pt-BR")}{" "}
           {rating.count === 1 ? "avaliação" : "avaliações"}
         </span>
-      ) : (
-        <span>{rating.average.toFixed(1).replace(".", ",")}</span>
       )}
     </span>
   );
