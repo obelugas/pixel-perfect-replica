@@ -488,37 +488,23 @@
 
 /* ---------- Shipping strip ---------- */
 /* The photo's subject (woman on the leg press) sits at the right of the
-   frame, head at ~33-46% of the height, so the text goes on the right only
-   with the photo mirrored: the ::before layer flips it, moving her to the
-   left (facing the text) and leaving the right side clear. The gradient
-   stays on the ::after layer, darkest on the right behind the text. The
-   strip is tall enough on desktop to frame head and shoulders
-   (window 30-55%). */
+   frame, head at ~33-46% of the height, and the text goes on the right over
+   the marsala wash, so the photo is zoomed and cropped to its right side
+   (150% on desktop, 220% on phones, where the text is proportionally
+   wider). That slides her left of the text, head and shoulders in frame,
+   with the text legible over the marsala gradient on the right. */
 .shipping-strip {
-  position: relative;
-  overflow: hidden;
-  background: var(--night);
+  background:
+    linear-gradient(
+      90deg,
+      rgb(0 0 0 / 0.6) 0%,
+      color-mix(in srgb, var(--lime) 65%, rgb(0 0 0 / 0.35)) 100%
+    ),
+    url("/hero-treino-3.webp") 100% 35% / 150% auto,
+    var(--night);
   color: var(--ice);
 }
-.shipping-strip::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: url("/hero-treino-3.webp") center 40% / cover;
-  transform: scaleX(-1);
-}
-.shipping-strip::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    270deg,
-    rgb(0 0 0 / 0.6) 0%,
-    color-mix(in srgb, var(--lime) 65%, rgb(0 0 0 / 0.35)) 100%
-  );
-}
 .shipping-inner {
-  position: relative;
   display: flex;
   justify-content: flex-end;
   align-items: center;
@@ -530,11 +516,13 @@
   }
 }
 @media (max-width: 640px) {
-  /* On a phone the text is proportionally wider, so the photo is zoomed
-     and cropped to its right side, sliding her left and clear of the text. */
-  .shipping-strip::before {
-    background-size: 135% auto;
-    background-position: 100% 40%;
+  .shipping-strip {
+    background-size:
+      auto,
+      220% auto;
+    background-position:
+      0 0,
+      100% 40%;
   }
 }
 .shipping-strip h2 {
