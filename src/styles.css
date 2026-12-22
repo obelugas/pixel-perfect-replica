@@ -487,6 +487,12 @@
 }
 
 /* ---------- Shipping strip ---------- */
+/* The photo's subject (woman on the leg press) sits at the right of the
+   frame, head at ~33-46% of the height, so a short band with the text on
+   the right cuts her at the neck and hides her behind the text. The strip
+   is tall enough on desktop to frame head and shoulders (window 30-55%),
+   and the text sits on the left, where the gradient is darkest, keeping
+   her clear of it. */
 .shipping-strip {
   background:
     linear-gradient(
@@ -494,21 +500,27 @@
       rgb(0 0 0 / 0.6) 0%,
       color-mix(in srgb, var(--lime) 65%, rgb(0 0 0 / 0.35)) 100%
     ),
-    url("/hero-treino-3.webp") center 30% / cover,
+    url("/hero-treino-3.webp") center 40% / cover,
     var(--night);
   color: var(--ice);
 }
 .shipping-inner {
   display: flex;
-  justify-content: flex-end;
+  justify-content: flex-start;
+  align-items: center;
   padding-block: 44px;
+}
+@media (min-width: 641px) {
+  .shipping-inner {
+    min-height: 320px;
+  }
 }
 .shipping-strip h2 {
   font-size: clamp(34px, 5vw, 64px);
   font-weight: 900;
   font-style: italic;
   line-height: 0.95;
-  text-align: right;
+  text-align: left;
 }
 .shipping-strip h2 span {
   color: var(--lime-glow);
