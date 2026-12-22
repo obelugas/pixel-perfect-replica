@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { ReactElement, ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Menu, Search, ShoppingBag, UserRound, X } from "lucide-react";
+import { ArrowRight, Menu, Search, ShoppingBag, Truck, UserRound, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -50,10 +50,13 @@ export function StoreShell({ children }: { readonly children: ReactNode }): Reac
   return (
     <>
       <div className="announcement">
-        <strong>Frete grátis</strong> para todo o Brasil
-        <span className="announcement-extra">
-          {" "}
-          · 1º pedido com 5% OFF: PRIMEIRACOMPRA · Envio em até 2 dias úteis
+        <Truck size={15} aria-hidden="true" />
+        <span>
+          <strong>Frete grátis</strong> para todo o Brasil
+          <span className="announcement-extra">
+            {" "}
+            · 1º pedido com 5% OFF: PRIMEIRACOMPRA · Envio em até 2 dias úteis
+          </span>
         </span>
       </div>
       <header className="store-header">

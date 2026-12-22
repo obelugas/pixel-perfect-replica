@@ -2,7 +2,16 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import type { ReactElement } from "react";
-import { ArrowRight } from "lucide-react";
+import {
+  ArrowRight,
+  BicepsFlexed,
+  CreditCard,
+  Crown,
+  Droplet,
+  Feather,
+  ShieldCheck,
+  Truck,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ProductShelf, TrustBand } from "@/components/product-card";
 import { productsIn } from "@/data/products";
@@ -84,13 +93,21 @@ function Hero(): ReactElement {
       </div>
       <div className="container-store hero-inner">
         <div className="hero-copy">
-          <p className="hero-kicker">Feito para quem aparece todo dia</p>
+          <p className="hero-kicker">
+            Feito para quem
+            <br />
+            aparece todo dia
+          </p>
           <h1>
-            Constância vence <span>intensidade.</span>
+            Constância
+            <br />
+            <span>Vence</span>
+            <br />
+            intensidade.
           </h1>
           <p className="hero-text">
-            Acessórios de treino leves, que secam rápido e aguentam a rotina. Nós cuidamos do
-            equipamento. Você só precisa aparecer.
+            Acessórios de treino leves, que secam rápido e ajudam você a se manter em{" "}
+            <strong>movimento</strong>.
           </p>
           <div className="hero-actions">
             <Button variant="brand" size="brand" asChild>
@@ -100,31 +117,62 @@ function Hero(): ReactElement {
             </Button>
           </div>
         </div>
+        <div className="hero-trust">
+          <span>
+            <ShieldCheck size={18} aria-hidden="true" /> Compra Segura
+          </span>
+          <span>
+            <Truck size={18} aria-hidden="true" /> Entrega para todo o Brasil
+          </span>
+          <span>
+            <CreditCard size={18} aria-hidden="true" /> Pagamento Facilitado
+          </span>
+        </div>
       </div>
     </section>
   );
 }
-const tickerWords = [
-  "Frete grátis para todo o Brasil",
-  "Envio em até 2 dias úteis",
-  "Troca em 7 dias",
-  "Até 12x no cartão",
-  "Pix com aprovação na hora",
-];
-function Ticker(): ReactElement {
-  const run = [...tickerWords, ...tickerWords];
+function BenefitsStrip(): ReactElement {
   return (
-    <div className="ticker" aria-label={tickerWords.join(". ")}>
-      <div className="ticker-track" aria-hidden="true">
-        {[0, 1].map((copy) => (
-          <div className="ticker-run" key={copy}>
-            {run.map((word, position) => (
-              <span key={`${copy}-${position}`}>{word}</span>
-            ))}
-          </div>
-        ))}
+    <section className="benefits-strip" aria-label="Por que treinar com a Kadência Fit">
+      <div className="container-store benefits-grid">
+        <div className="benefit">
+          <Droplet size={30} aria-hidden="true" />
+          <h3>Secagem Rápida</h3>
+        </div>
+        <div className="benefit">
+          <Feather size={30} aria-hidden="true" />
+          <h3>Leve e Confortável</h3>
+        </div>
+        <div className="benefit">
+          <BicepsFlexed size={30} aria-hidden="true" />
+          <h3>
+            Ideal para o seu <strong>treino</strong>
+          </h3>
+        </div>
       </div>
-    </div>
+    </section>
+  );
+}
+function ShippingStrip(): ReactElement {
+  return (
+    <section className="shipping-strip" aria-label="Prazo de envio">
+      <div className="container-store shipping-inner">
+        <h2>
+          Envio em até
+          <br />
+          <span>2 dias úteis</span>
+        </h2>
+      </div>
+    </section>
+  );
+}
+function ExchangeStrip(): ReactElement {
+  return (
+    <section className="exchange-strip">
+      <Crown size={22} aria-hidden="true" />
+      <h2>Troca em 7 dias</h2>
+    </section>
   );
 }
 function Manifesto(): ReactElement {
@@ -157,7 +205,9 @@ function Index(): ReactElement {
   return (
     <>
       <Hero />
-      <Ticker />
+      <BenefitsStrip />
+      <ShippingStrip />
+      <ExchangeStrip />
       <ProductShelf
         title="Monte seu kit"
         subtitle="Bonés, pochetes e fones. Tudo com frete grátis para todo o Brasil."
