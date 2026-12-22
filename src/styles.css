@@ -488,25 +488,39 @@
 
 /* ---------- Shipping strip ---------- */
 /* The photo's subject (woman on the leg press) sits at the right of the
-   frame, head at ~33-46% of the height, so a short band with the text on
-   the right cuts her at the neck and hides her behind the text. The strip
-   is tall enough on desktop to frame head and shoulders (window 30-55%),
-   and the text sits on the left, where the gradient is darkest, keeping
-   her clear of it. */
+   frame, head at ~33-46% of the height, so the text goes on the right only
+   with the photo mirrored: the ::before layer flips it, moving her to the
+   left (facing the text) and leaving the right side clear. The gradient
+   stays on the ::after layer, darkest on the right behind the text. The
+   strip is tall enough on desktop to frame head and shoulders
+   (window 30-55%). */
 .shipping-strip {
-  background:
-    linear-gradient(
-      90deg,
-      rgb(0 0 0 / 0.6) 0%,
-      color-mix(in srgb, var(--lime) 65%, rgb(0 0 0 / 0.35)) 100%
-    ),
-    url("/hero-treino-3.webp") center 40% / cover,
-    var(--night);
+  position: relative;
+  overflow: hidden;
+  background: var(--night);
   color: var(--ice);
 }
+.shipping-strip::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/hero-treino-3.webp") center 40% / cover;
+  transform: scaleX(-1);
+}
+.shipping-strip::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    270deg,
+    rgb(0 0 0 / 0.6) 0%,
+    color-mix(in srgb, var(--lime) 65%, rgb(0 0 0 / 0.35)) 100%
+  );
+}
 .shipping-inner {
+  position: relative;
   display: flex;
-  justify-content: flex-start;
+  justify-content: flex-end;
   align-items: center;
   padding-block: 44px;
 }
@@ -515,12 +529,20 @@
     min-height: 320px;
   }
 }
+@media (max-width: 640px) {
+  /* On a phone the text is proportionally wider, so the photo is zoomed
+     and cropped to its right side, sliding her left and clear of the text. */
+  .shipping-strip::before {
+    background-size: 135% auto;
+    background-position: 100% 40%;
+  }
+}
 .shipping-strip h2 {
   font-size: clamp(34px, 5vw, 64px);
   font-weight: 900;
   font-style: italic;
   line-height: 0.95;
-  text-align: left;
+  text-align: right;
 }
 .shipping-strip h2 span {
   color: var(--lime-glow);
