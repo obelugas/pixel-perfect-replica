@@ -378,6 +378,14 @@
     object-position: 64% 20%;
   }
 }
+/* The runner photo's cap sits near the top of the frame: at the default 30%
+   vertical position the desktop cover crop cuts it off, so anchor this photo
+   to the top. Desktop only; mobile keeps its own 64% 20% position above. */
+@media (min-width: 641px) {
+  .hero-image--capa {
+    object-position: 50% 0%;
+  }
+}
 @keyframes hero-stage {
   from {
     opacity: 0;

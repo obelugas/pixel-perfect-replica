@@ -42,14 +42,19 @@ const heroImages = [
   {
     src: "/hero-treino-capa.webp",
     alt: "Um homem correndo no parque usando o Boné Aero Tactel preto",
+    // The runner's cap sits near the top of the frame, so this photo gets
+    // its own object-position on desktop (see .hero-image--capa).
+    className: "hero-image--capa",
   },
   {
     src: "/hero-treino-2.webp",
     alt: "Uma mulher treinando com kettlebell ao ar livre usando o Boné Aero Tactel preto e o fone K-Pulse",
+    className: "",
   },
   {
     src: "/hero-treino-3.webp",
     alt: "Uma mulher fazendo leg press na academia usando o Boné Aero Tactel preto",
+    className: "",
   },
 ] as const;
 
@@ -76,7 +81,9 @@ function HeroImages(): ReactElement {
       {heroImages.map((image, position) => (
         <img
           key={image.src}
-          className={`hero-image ${position === active ? "active" : ""}`}
+          className={["hero-image", image.className, position === active ? "active" : ""]
+            .filter((part) => part !== "")
+            .join(" ")}
           src={image.src}
           alt={position === active ? image.alt : ""}
           aria-hidden={position !== active}
