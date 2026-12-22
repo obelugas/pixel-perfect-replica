@@ -487,12 +487,9 @@
 }
 
 /* ---------- Shipping strip ---------- */
-/* The photo's subject (woman on the leg press) sits at the right of the
-   frame, head at ~33-46% of the height, and the text goes on the right over
-   the marsala wash, so the photo is zoomed and cropped to its right side
-   (150% on desktop, 220% on phones, where the text is proportionally
-   wider). That slides her left of the text, head and shoulders in frame,
-   with the text legible over the marsala gradient on the right. */
+/* Wide framing, no zoom, no mirror: the photo shows at cover, centered
+   vertically at 40% so her head stays in frame, with the text on the right
+   over the marsala wash. */
 .shipping-strip {
   background:
     linear-gradient(
@@ -500,7 +497,7 @@
       rgb(0 0 0 / 0.6) 0%,
       color-mix(in srgb, var(--lime) 65%, rgb(0 0 0 / 0.35)) 100%
     ),
-    url("/hero-treino-3.webp") 100% 35% / 150% auto,
+    url("/hero-treino-3.webp") center 40% / cover,
     var(--night);
   color: var(--ice);
 }
@@ -513,16 +510,6 @@
 @media (min-width: 641px) {
   .shipping-inner {
     min-height: 320px;
-  }
-}
-@media (max-width: 640px) {
-  .shipping-strip {
-    background-size:
-      auto,
-      220% auto;
-    background-position:
-      0 0,
-      100% 40%;
   }
 }
 .shipping-strip h2 {
