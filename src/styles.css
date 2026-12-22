@@ -489,7 +489,8 @@
 /* ---------- Shipping strip ---------- */
 /* Wide framing, no zoom, no mirror: the photo shows at cover, centered
    vertically at 40% so her head stays in frame, with the text on the right
-   over the marsala wash. */
+   over the marsala wash. On phones the text moves to the left, over the
+   dark side of the gradient, so it never covers her face on the right. */
 .shipping-strip {
   background:
     linear-gradient(
@@ -510,6 +511,14 @@
 @media (min-width: 641px) {
   .shipping-inner {
     min-height: 320px;
+  }
+}
+@media (max-width: 640px) {
+  .shipping-inner {
+    justify-content: flex-start;
+  }
+  .shipping-strip h2 {
+    text-align: left;
   }
 }
 .shipping-strip h2 {
