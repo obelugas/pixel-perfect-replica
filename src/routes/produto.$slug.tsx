@@ -217,7 +217,7 @@ function ProductDetail({ product }: { readonly product: Product }): ReactElement
   const seen = recent.flatMap((id) => products.filter((item) => item.id === id)).slice(0, 4);
   const related =
     seen.length > 0 ? seen : products.filter((item) => item.id !== product.id).slice(0, 4);
-  const buyLabel = available ? `Adicionar · ${money(total)}` : "Esgotado nesta cor";
+  const buyLabel = available ? "Adicionar ao carrinho" : "Esgotado nesta cor";
   return (
     <>
       <section className="section container-store">

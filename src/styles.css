@@ -43,6 +43,7 @@
   /* Teste: marsala escuro no lugar do laranja. Laranja original: --lime oklch(0.7 0.2 45), --lime-ink oklch(0.55 0.17 42). */
   --lime: oklch(0.42 0.13 18);
   --lime-ink: oklch(0.34 0.11 18);
+  --star: oklch(0.8 0.165 80);
   /* Texto sobre a cor da marca. */
   --on-lime: var(--ice);
   /* Marsala clareado, para texto e detalhes sobre o fundo preto. */
@@ -1163,6 +1164,13 @@
   color: inherit;
   text-decoration: none;
 }
+.detail-stars .product-stars {
+  gap: 8px;
+  font-size: 16px;
+}
+.detail-stars .review-stars {
+  font-size: 20px;
+}
 .detail-price {
   display: flex;
   align-items: center;
@@ -1616,7 +1624,7 @@
   font-size: 16px;
 }
 .review-stars {
-  color: var(--lime-ink);
+  color: var(--star);
   letter-spacing: 2px;
   font-size: 15px;
 }
