@@ -135,9 +135,28 @@ function ProductDetail({ product }: { readonly product: Product }): ReactElement
   // Gallery view: the photo of the selected color, the model photo, the
   // lifestyle photos, or the product video. Picking a color always goes back
   // to the color photo.
-  const [gallery, setGallery] = useState<"color" | "model" | "lifestyle" | "training" | "video">(
-    "color",
+  const [gallery, setGallery] = useState<
+    "color" | "model" | "lifestyle" | "training" | "video" | "angle"
+  >("color");
+  const [angleIndex, setAngleIndex] = useState(0);
+  // Extra Shopify photos that no color thumbnail shows: the other angles of
+  // the product. Each color thumbnail shows the first photo whose alt text
+  // names that color, so anything else is an angle worth its own thumbnail.
+  const colorImageUrls = new Set(
+    colorValues.map((item) => {
+      const found = product.images.nodes.find(
+        (image) =>
+          image.altText
+            ?.toLocaleLowerCase("pt-BR")
+            .includes(item.toLocaleLowerCase("pt-BR")) === true,
+      );
+      return (found ?? product.images.nodes[0])?.url;
+    }),
   );
+  const extraImages = product.images.nodes.filter(
+    (image) => !colorImageUrls.has(image.url),
+  );
+  const angleImage = gallery === "angle" ? extraImages[angleIndex] : undefined;
   const [failedMedia, setFailedMedia] = useState<Array<string>>([]);
   const lifestyle = lifestyleImageSrc(product.handle);
   const training = trainingImageSrc(product.handle);
@@ -234,7 +253,16 @@ function ProductDetail({ product }: { readonly product: Product }): ReactElement
           <div className="detail-gallery">
             <div className="detail-image">
               {discount > 0 && <span className="pcard-off">-{discount}%</span>}
-              <div key={gallery === "color" ? `color-${color}` : gallery} className="hero-swap">
+              <div
+                key={
+                  gallery === "color"
+                    ? `color-${color}`
+                    : gallery === "angle"
+                      ? `angle-${angleIndex}`
+                      : gallery
+                }
+                className="hero-swap"
+              >
                 {gallery === "model" && showModel && model !== undefined ? (
                   <img
                     className="detail-cover"
@@ -264,6 +292,13 @@ function ProductDetail({ product }: { readonly product: Product }): ReactElement
                   />
                 ) : gallery === "video" && video !== undefined ? (
                   <video className="detail-cover" src={video} muted autoPlay loop playsInline />
+                ) : gallery === "angle" && angleImage !== undefined ? (
+                  <img
+                    className="detail-cover"
+                    src={angleImage.url}
+                    alt={`${product.title} — foto ${angleIndex + 1}`}
+                    loading="lazy"
+                  />
                 ) : (
                   <ProductVisual product={product} color={color} />
                 )}
@@ -282,6 +317,21 @@ function ProductDetail({ product }: { readonly product: Product }): ReactElement
                   }}
                 >
                   <ProductVisual product={product} color={item} />
+                </button>
+              ))}
+              {extraImages.map((image, index) => (
+                <button
+                  type="button"
+                  key={image.url}
+                  className={`thumbnail ${gallery === "angle" && index === angleIndex ? "active" : ""}`}
+                  aria-label={`Ver foto ${index + 1} de ${product.title}`}
+                  aria-pressed={gallery === "angle" && index === angleIndex}
+                  onClick={() => {
+                    setAngleIndex(index);
+                    setGallery("angle");
+                  }}
+                >
+                  <img src={image.url} alt="" loading="lazy" />
                 </button>
               ))}
               {showModel && model !== undefined && (
