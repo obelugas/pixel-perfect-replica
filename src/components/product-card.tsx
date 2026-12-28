@@ -52,9 +52,11 @@ export function ProductCard({ product }: { readonly product: Product }): ReactEl
         <div className="pcard-price">
           {product.tags.includes("a-partir") && <small>a partir de</small>}
           <strong>{money(price)}</strong>
-          {variant?.compareAtPrice !== null && variant?.compareAtPrice !== undefined && (
-            <del>{money(variant.compareAtPrice.amount)}</del>
-          )}
+          {variant?.compareAtPrice !== null &&
+            variant?.compareAtPrice !== undefined &&
+            Number(variant.compareAtPrice.amount) > price && (
+              <del>{money(variant.compareAtPrice.amount)}</del>
+            )}
         </div>
         {line !== null && <p className="pcard-offer">{line}</p>}
         {variants.length > 1 && (
