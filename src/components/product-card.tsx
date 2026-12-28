@@ -3,7 +3,7 @@ import { useState } from "react";
 import type { ReactElement } from "react";
 import { ArrowRight } from "lucide-react";
 import { colorClass, discountPercent, money, productTag } from "@/data/products";
-import type { Product } from "@/data/products";
+import type { Product, Variant } from "@/data/products";
 import { offerFromTags } from "@/lib/offers";
 import { featuredVariant, ProductVisual } from "./product-visual";
 import { ProductStars } from "./product-stars";
@@ -17,11 +17,40 @@ function offerLine(product: Readonly<Product>, price: number): string | null {
   }
   return null;
 }
+// The value of one option of a variant ("Cor", "Tamanho"), when the product
+// has that option.
+function variantOption(variant: Variant | undefined, name: string): string | undefined {
+  return variant?.selectedOptions.find((item) => item.name === name)?.value;
+}
 export function ProductCard({ product }: { readonly product: Product }): ReactElement {
   const variants = product.variants.nodes;
   const [selectedId, setSelectedId] = useState(featuredVariant(product)?.id ?? "");
   const variant = variants.find((item) => item.id === selectedId) ?? variants[0];
-  const color = variant?.title ?? "Preto";
+  // The color is the "Cor" option when the product has one; otherwise the
+  // variant title, which is the color for single-option products.
+  const color = variantOption(variant, "Cor") ?? variant?.title ?? "Preto";
+  // One dot per color that actually exists, not one per variant: products
+  // with Cor + Tamanho have several variants per color, and the variant title
+  // ("P / Verde") never matches a color name, so every dot fell back to
+  // black. The row only shows when the product has a "Cor" option.
+  const colorValues = [
+    ...new Set(variants.map((item) => variantOption(item, "Cor") ?? item.title)),
+  ];
+  const hasColorOption = variants.some(
+    (item) => variantOption(item, "Cor") !== undefined,
+  );
+  function selectColor(colorValue: string): void {
+    const target =
+      variants.find(
+        (item) =>
+          (variantOption(item, "Cor") ?? item.title) === colorValue &&
+          item.availableForSale,
+      ) ??
+      variants.find((item) => (variantOption(item, "Cor") ?? item.title) === colorValue);
+    if (target !== undefined) {
+      setSelectedId(target.id);
+    }
+  }
   const price = Number(variant?.price.amount ?? "0");
   const discount = discountPercent(variant);
   const shopifyTag = productTag(product);
@@ -59,25 +88,25 @@ export function ProductCard({ product }: { readonly product: Product }): ReactEl
             )}
         </div>
         {line !== null && <p className="pcard-offer">{line}</p>}
-        {variants.length > 1 && (
+        {hasColorOption && colorValues.length > 1 && (
           <div className="pcard-swatches" role="group" aria-label={`Cores de ${product.title}`}>
-            {variants.slice(0, 6).map((item) => (
+            {colorValues.slice(0, 6).map((item) => (
               <button
                 type="button"
-                key={item.id}
-                className={`pcard-swatch ${colorClass(item.title)} ${item.id === selectedId ? "active" : ""}`}
-                aria-label={item.title}
-                aria-pressed={item.id === selectedId}
-                title={item.title}
+                key={item}
+                className={`pcard-swatch ${colorClass(item)} ${item === color ? "active" : ""}`}
+                aria-label={item}
+                aria-pressed={item === color}
+                title={item}
                 onClick={() => {
-                  setSelectedId(item.id);
+                  selectColor(item);
                 }}
                 onMouseEnter={() => {
-                  setSelectedId(item.id);
+                  selectColor(item);
                 }}
               />
             ))}
-            {variants.length > 6 && <span>+{variants.length - 6}</span>}
+            {colorValues.length > 6 && <span>+{colorValues.length - 6}</span>}
           </div>
         )}
       </div>
