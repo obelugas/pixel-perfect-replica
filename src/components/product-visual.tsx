@@ -75,11 +75,27 @@ function localPhotoSrc(handle: string, color: string): string | undefined {
   return `/produtos/${handle}-${colorSlug(color)}.webp`;
 }
 
+// Handles with an AI-generated lifestyle photo at
+// /produtos/<handle>-lifestyle.webp, made from the real product photo so the
+// product in the image stays the original one. These handles have no local
+// base photo, so they are not in localPhotos.
+const handlesWithLifestyle = new Set([
+  "mens-crew-neck-short-sleeve-gym-t-shirt",
+  "mens-drawstring-gym-shorts",
+  "sports-gym-shorts-taupe",
+  "gym-travel-backpack-sports-bag",
+  "gym-babes-leggings",
+  "sports-leggings-fitness-pants-l9020-xl",
+  "long-fitness-leggings-lauma-active-lady-fitness",
+  "7-piece-fitness-equipment-set",
+]);
+
 // Extra media in public/produtos for the product: a lifestyle photo and a short
-// video. The lifestyle photo exists for every handle in localPhotos; the video
-// only for handles in handlesWithVideo.
+// video. The lifestyle photo exists for every handle in localPhotos and for
+// every handle in handlesWithLifestyle; the video only for handles in
+// handlesWithVideo.
 export function lifestyleImageSrc(handle: string): string | undefined {
-  if (photoColor(handle) === undefined) {
+  if (photoColor(handle) === undefined && !handlesWithLifestyle.has(handle)) {
     return undefined;
   }
   return `/produtos/${handle}-lifestyle.webp`;
