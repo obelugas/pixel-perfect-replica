@@ -196,11 +196,14 @@ export function productSpecs(product: Readonly<Product>): ReadonlyArray<string> 
       "Tamanhos P a GG · treino, corrida e praia",
     ];
   }
-  return [
-    "Bluetooth 5.0",
-    "Microfone embutido · cancelamento de ruído",
-    "Resistente a suor e umidade",
-  ];
+  if (product.title.includes("K-Pulse")) {
+    return [
+      "Bluetooth 5.0",
+      "Microfone embutido · cancelamento de ruído",
+      "Resistente a suor e umidade",
+    ];
+  }
+  return [];
 }
 export interface ProductBenefit {
   heading: string;
@@ -582,9 +585,26 @@ export const collections = [
   { slug: "feminino", title: "Moda feminina", line: "Peças de treino femininas." },
   { slug: "masculino", title: "Moda masculina", line: "Peças de treino masculinas." },
 ];
-// Products of a collection, read from the Shopify tags (the slug is the tag).
+// The collections a product belongs to, read from the Shopify tags (the slug is
+// the tag). Products imported by apps arrive without these tags, so they are
+// placed by their title and never stay hidden.
+export function collectionsOf(product: Readonly<Product>): ReadonlyArray<string> {
+  const tagged = collections.flatMap((collection) =>
+    product.tags.includes(collection.slug) ? [collection.slug] : [],
+  );
+  if (tagged.length > 0) {
+    return tagged;
+  }
+  if (/\b(?:feminin[ao]|women|woman)\b/iu.test(product.title)) {
+    return ["feminino"];
+  }
+  if (/\b(?:masculin[ao]|men|man)\b/iu.test(product.title)) {
+    return ["masculino"];
+  }
+  return ["acessorios"];
+}
 export function productsIn(slug: string, products: ReadonlyArray<Product>): Array<Product> {
-  return products.filter((product) => product.tags.includes(slug));
+  return products.filter((product) => collectionsOf(product).includes(slug));
 }
 export interface CollectionLink {
   slug: string;

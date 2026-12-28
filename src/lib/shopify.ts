@@ -48,7 +48,7 @@ export async function storefrontApiRequest(
 const productFields = `id title handle description productType tags images(first: 20) { nodes { url altText } } variants(first: 30) { nodes { id title availableForSale price { amount currencyCode } compareAtPrice { amount } selectedOptions { name value } } }`;
 export async function fetchProducts(): Promise<Array<Product>> {
   const result = await storefrontApiRequest(
-    `query { products(first: 50) { nodes { ${productFields} } } }`,
+    `query { products(first: 250) { nodes { ${productFields} } } }`,
   );
   return z
     .object({ data: z.object({ products: z.object({ nodes: z.array(productSchema) }) }) })
