@@ -204,7 +204,7 @@ export function productSpecs(product: Readonly<Product>): ReadonlyArray<string> 
       "Levantamentos e treino de força",
     ];
   }
-  if (product.title.includes("Mochila")) {
+  if (product.title.includes("Mochila Esportiva Leve")) {
     return [
       "Mochila esportiva leve",
       "Azul-marinho com detalhes turquesa e zíperes laranja",
@@ -517,7 +517,10 @@ export function productBenefits(product: Readonly<Product>): ReadonlyArray<Produ
       },
     ];
   }
-  if (product.title.includes("Mochila")) {
+  // Only the old Mochila Esportiva Leve gets these blocks: the new T60
+  // duffel ("Mochila de Viagem...") matched the plain "Mochila" substring
+  // and showed the old navy backpack's photos in its "Sobre o produto".
+  if (product.title.includes("Mochila Esportiva Leve")) {
     return [
       {
         heading: "Tudo do treino num lugar só",
