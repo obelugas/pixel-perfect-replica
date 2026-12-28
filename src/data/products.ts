@@ -37,6 +37,9 @@ export const colors = [
   { name: "Rosa", className: "color-pink" },
   { name: "Azul", className: "color-royal" },
   { name: "Laranja", className: "color-orange" },
+  { name: "Vermelho", className: "color-red" },
+  { name: "Bege", className: "color-beige" },
+  { name: "Taupe", className: "color-taupe" },
 ];
 export function colorClass(name: string): string {
   return (
@@ -56,6 +59,46 @@ export function productTag(product: Readonly<Product>): string | undefined {
   );
 }
 export function productSpecs(product: Readonly<Product>): ReadonlyArray<string> {
+  if (product.title.includes("Gola Redonda")) {
+    return [
+      "Poliéster leve e respirável",
+      "Gola redonda · manga curta",
+      "Tamanhos M a 4XL",
+    ];
+  }
+  if (product.title.includes("com Cordão")) {
+    return ["Poliéster leve", "Cós com cordão · perna curta", "Bolsos laterais · tamanhos M a XXL"];
+  }
+  if (product.title.includes("Taupe")) {
+    return ["85% nylon, 15% elastano", "Forro interno · bolsos com zíper", "Tamanhos P a GG"];
+  }
+  if (product.title.includes("Mochila de Viagem")) {
+    return [
+      "Nylon resistente à água",
+      "45 x 23 x 25 cm · fechamento de zíper",
+      "Unissex · academia e viagem",
+    ];
+  }
+  if (product.title.includes("Gym Babes")) {
+    return [
+      "Modelagem anatômica",
+      "Escrito 'Gym' e 'Babes' na panturrilha",
+      "Tecido de peso médio",
+    ];
+  }
+  if (product.title.includes("L9020")) {
+    return ["82% poliéster, 18% elastano", "Cós alto · tecido macio e elástico", "Lavar à mão em água fria"];
+  }
+  if (product.title.includes("Lauma")) {
+    return ["87% poliéster, 13% elastano", "Comprimento até o tornozelo", "Ideal para yoga e pilates"];
+  }
+  if (product.title.includes("7 Peças")) {
+    return [
+      "7 peças: barra, roda, faixa, corda, pegada e tapete",
+      "Polipropileno (PP) resistente",
+      "Leve e portátil · todos os níveis",
+    ];
+  }
   if (product.title.includes("Aero")) {
     return [
       "Microfibra de poliéster (tactel)",
