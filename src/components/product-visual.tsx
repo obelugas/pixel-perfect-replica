@@ -168,7 +168,10 @@ export function ProductVisual({
 }
 
 // The variant to show first: the one whose color the product photo shows, so the
-// photo is what customers see before they pick a color.
+// photo is what customers see before they pick a color. When no photo color
+// matches (for example, an imported product without a local photo), take the
+// first variant with stock, so the buy button never starts disabled on a
+// sold-out variant.
 export function featuredVariant(product: Readonly<Product>): Variant | undefined {
   const variants = product.variants.nodes;
   const photo = photoColor(product.handle)?.toLocaleLowerCase("pt-BR");
@@ -179,6 +182,8 @@ export function featuredVariant(product: Readonly<Product>): Variant | undefined
           (option) =>
             option.name === "Cor" && option.value.toLocaleLowerCase("pt-BR") === photo,
         ) || item.title.toLocaleLowerCase("pt-BR") === photo,
-    ) ?? variants[0]
+    ) ??
+    variants.find((item) => item.availableForSale) ??
+    variants[0]
   );
 }
