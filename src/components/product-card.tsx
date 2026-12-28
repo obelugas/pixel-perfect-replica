@@ -32,7 +32,9 @@ export function ProductCard({ product }: { readonly product: Product }): ReactEl
   // One dot per color that actually exists, not one per variant: products
   // with Cor + Tamanho have several variants per color, and the variant title
   // ("P / Verde") never matches a color name, so every dot fell back to
-  // black. The row only shows when the product has a "Cor" option.
+  // black. The row only shows when the product has a "Cor" option. All
+  // colors show: the most colors any product has is 8 (the boné), so no
+  // color hides behind a "+N" counter.
   const colorValues = [
     ...new Set(variants.map((item) => variantOption(item, "Cor") ?? item.title)),
   ];
@@ -90,7 +92,7 @@ export function ProductCard({ product }: { readonly product: Product }): ReactEl
         {line !== null && <p className="pcard-offer">{line}</p>}
         {hasColorOption && colorValues.length > 1 && (
           <div className="pcard-swatches" role="group" aria-label={`Cores de ${product.title}`}>
-            {colorValues.slice(0, 6).map((item) => (
+            {colorValues.map((item) => (
               <button
                 type="button"
                 key={item}
@@ -106,7 +108,6 @@ export function ProductCard({ product }: { readonly product: Product }): ReactEl
                 }}
               />
             ))}
-            {colorValues.length > 6 && <span>+{colorValues.length - 6}</span>}
           </div>
         )}
       </div>
